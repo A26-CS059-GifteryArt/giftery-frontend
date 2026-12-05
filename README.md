@@ -2,24 +2,6 @@
 
 Aplikasi web antarmuka pelanggan, studio konfigurasi 3D/UV interaktif, dan Dashboard Admin/Operator produksi untuk UMKM **Giftery Art** (Capstone Project Asah 2026 — Tim `A26-CS059`).
 
----
-
-## Basis Prototipe & Ruang Lingkup
-
-Frontend ini menggunakan prototipe [`JeremyTjahjana/giftery`](https://github.com/JeremyTjahjana/giftery) sebagai baseline, diimpor dari commit [`002bab451cb618d40bc1979f06bb15c09e71638f`](https://github.com/JeremyTjahjana/giftery/commit/002bab451cb618d40bc1979f06bb15c09e71638f):
-
-- **Yang Dipertahankan & Digunakan Ulang**:
-  - Identitas visual krem hangat (`#FDFBF2`) & biru royal (`#2458E9`), layout studio 2 kolom, serta halaman informasi publik.
-  - Engine CAD 3D client-side pada `public/fidget-runtime/` (**Manifold-3D WASM** di Web Worker, `geometry.mjs`, `puzzle.mjs`, `mesh-quality.mjs`, `export.mjs` untuk STL & `.3mf` multi-warna, `imagetracer.js`, `opentype.js`) beserta regression test `tests/fidget-geometry.test.mjs`.
-- **Yang Dibangun Baru untuk MVP**:
-  - Validasi batas **4 warna filamen** pada Fidget Clicker 3D + pengalihan otomatis ke mode **Clicker 2D (UV)** bila > 4 warna.
-  - Konfigurator kategori ketiga: **Gantungan Kunci UV** (`KEYCHAIN_UV`) dengan acuan koordinat base 3D ↔ gambar UV yang seragam.
-  - Panel **Asisten AI Keycap** di studio Puzzle Keycap (prompt teks → draf + daftar klarifikasi → terapkan ke editor, dengan fallback manual otomatis).
-  - Alur **Setujui Desain (Approve)** yang terhubung ke Backend Express + R2, menerbitkan **Kode Desain (`GFT-XXXXXX`)**, varian, harga, dan tautan **Shopee**.
-  - **Dashboard Admin & Operator (`/admin`)** untuk pencarian berdasarkan Kode Desain, inspeksi rincian komponen, pengecekan overlay keselarasan base–UV, unduhan berkas `.3mf`/UV, dan pengelolaan pemetaan Shopee.
-
----
-
 ## Stack Teknologi
 
 | Bagian | Teknologi |
