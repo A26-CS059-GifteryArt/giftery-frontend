@@ -78,8 +78,8 @@ function concaveRaster() {
 }
 const expectedHousingLongest=(size,clearance=.25,bezel=5)=>size+2*(clearance+Math.max(5,bezel));
 test('switch accommodation enlarges the lettering with its outline instead of adding white padding',async()=>{
-  const small=await buildModel(wordRaster('JEREMY'),{...settings,minimumSwitchFootprint:26});
-  const large=await buildModel(wordRaster('JEREMY'),{...settings,minimumSwitchFootprint:40});
+  const small=await buildModel(wordRaster('JEREMY'),{...settings,source:'text',minimumSwitchFootprint:26});
+  const large=await buildModel(wordRaster('JEREMY'),{...settings,source:'text',minimumSwitchFootprint:40});
   const artworkVolume=m=>m.parts.filter(p=>p.id.startsWith('art-')).reduce((total,p)=>total+volume(p),0);
   const ratio=large.bodyLongest/small.bodyLongest;
   assert(ratio>1.05,'larger switch envelope expands the design');
@@ -145,7 +145,9 @@ test('STL ZIP contains unioned printable parts; 3MF stores artwork geometry, col
   const m=await buildModel(logo,settings),stls=unzipSync(exportModel(m,{},'stl'));
   assert.equal(Object.keys(stls).filter(n=>n.endsWith('.stl')).length,2);
   for(const name of ['cap','housing']){const bytes=stls[name+'.stl'],d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);assert.equal(d.getUint32(80,true),m[name].indices.length/3);assert.equal(bytes.length,84+m[name].indices.length/3*50);}
-  const files=unzipSync(exportModel(m,{'art-0':'#ff5500'},'3mf')),xml=strFromU8(files['3D/3dmodel.model']);
+  const inlay=m.parts.find(part=>part.id.startsWith('art-'));
+  assert(inlay,'the contrasting image color is exported as an inlay');
+  const files=unzipSync(exportModel(m,{[inlay.id]:'#ff5500'},'3mf')),xml=strFromU8(files['3D/3dmodel.model']);
   assert(xml.includes('displaycolor="#ff5500FF"'));assert.equal((xml.match(/<item /g)||[]).length,2);assert.equal((xml.match(/<mesh>/g)||[]).length,m.parts.length);assert(xml.includes('<components>'));assert(files['_rels/.rels']);
 });
 test('empty artwork is rejected',async()=>assert.rejects(()=>buildModel(raster(()=>[0,0,0,0]),settings),/Artwork kosong/));
@@ -169,18 +171,23 @@ test('all eight Small puzzle caps fit beside the shared casing in 3MF',async()=>
   assertPlateLayout(exportModel(m,{},'3mf'),[m.housing,...m.modules.map(module=>module.cap)]);
 });
 
-test('puzzle presets keep 1–8 separate caps aligned to switches on a connected A1-sized base',async()=>{
+test('puzzle presets keep 1–8 separate caps aligned to switches and reject an oversized 3MF',async()=>{
   const {buildPuzzle}=await import('../public/fidget-runtime/puzzle.mjs');
-  for(const [count,size] of [[1,32],[4,36],[8,40]]){
+  for(const [count,size] of [[1,30],[4,35],[8,40]]){
     const m=await buildPuzzle(Array.from({length:count},()=>wordRaster('H')),{...settings,size});
     assert.equal(m.modules.length,count);assert.equal(m.switches.length,count);solid(m.housing,'puzzle base');
-    assert(m.width<=256&&m.depth<=256);
     m.modules.forEach((module,i)=>{
       solid(module.cap,`cap ${i}`);const b=bounds(module.cap),at=m.switches[i];
       assert(Math.abs((b.min[0]+b.max[0])/2-at.x)<.02);assert(Math.abs((b.min[1]+b.max[1])/2-at.y)<.02);
       assert(Math.abs(Math.max(...intersections(m.housing,at.x,at.y))-m.fit.floorThickness)<.02,'pocket retains a closed floor');
     });
     const stls=unzipSync(exportModel(m,{},'stl'));assert.equal(Object.keys(stls).filter(n=>n.endsWith('.stl')).length,count+1);
+    if(count===8){
+      assert(m.depth>256,'eight Large caps require a casing longer than the A1 plate');
+      assert.throws(()=>exportModel(m,{},'3mf'),/melebihi satu plate A1/);
+      continue;
+    }
+    assert(m.width<=256&&m.depth<=256);
     const xml=strFromU8(unzipSync(exportModel(m,{'key-0-cap':'#ff5500'},'3mf'))['3D/3dmodel.model']);
     assert.equal((xml.match(/<item /g)||[]).length,count+1);assert(xml.includes('#ff5500FF'));
     assert(!xml.includes('switch'));assert(!xml.includes('plate'));
@@ -206,8 +213,10 @@ test('puzzle presets keep 1–8 separate caps aligned to switches on a connected
 
 test('JEREMY forms one straight compact row with every cap inside the shared casing',async()=>{
   const {buildPuzzle}=await import('../public/fidget-runtime/puzzle.mjs');
-  const m=await buildPuzzle(Array.from('JEREMY',c=>wordRaster(c)),{...settings,source:'text',size:26});
-  assert.equal(m.switches.length,6);assert(m.width<30&&m.depth<170);
+  const m=await buildPuzzle(Array.from('JEREMY',c=>wordRaster(c)),{...settings,source:'text',size:30});
+  const width=26+2*(3+.25);
+  assert.equal(m.switches.length,6);
+  assert(Math.abs(m.width-width)<.02&&Math.abs(m.depth-(6*width-5*2))<.02);
   const shell=bounds(m.housing);
   m.modules.forEach((module,i)=>{
     const b=bounds(module.cap);assert.equal(m.switches[i].x,0);
@@ -267,11 +276,11 @@ test('bubbly puzzle fuses exterior lobes without changing caps, switch pockets o
 
 test('puzzle casing style applies per letter and thinner bezel retains the switch and one connected base',async()=>{
   const {buildPuzzle}=await import('../public/fidget-runtime/puzzle.mjs');
-  const rasters=[wordRaster('H'),wordRaster('I')],options={...settings,source:'text',size:26};
+  const rasters=[wordRaster('H'),wordRaster('I')],options={...settings,source:'text',size:30};
   const smooth=await buildPuzzle(rasters,{...options,bodyStyles:['smooth','smooth']});
   const mixed=await buildPuzzle(rasters,{...options,bodyStyles:['bubbly','smooth']});
   assert.equal(mixed.fit.shellBorder,3);assert.equal(mixed.fit.wallThickness,1.8);
-  assert(smooth.width<30);assert.deepEqual(mixed.cap,smooth.cap);assert.deepEqual(mixed.switches,smooth.switches);
+  assert(Math.abs(smooth.width-(26+2*(3+.25)))<.02);assert.deepEqual(mixed.cap,smooth.cap);assert.deepEqual(mixed.switches,smooth.switches);
   solid(mixed.housing,'mixed casing');
   const a=mixed.switches[0],b=mixed.switches[1];
   assert(intersections(mixed.housing,smooth.width/2+.3,a.y+(smooth.width/2-7)).length>0);
