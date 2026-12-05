@@ -39,6 +39,23 @@ test("unconfigured and invalid base URLs are reported without making requests", 
   await assert.rejects(createApiClient("invalid").catalogOptions(), { code: "API_INVALID_URL" });
 });
 
+test("transport failures use ApiError when no response is available", async t => {
+  t.mock.method(globalThis, "fetch", async () => { throw new TypeError("Failed to fetch"); });
+  const api = createApiClient("http://127.0.0.1:4000/api/v1");
+  await assert.rejects(api.catalogOptions(), error => {
+    assert(error instanceof ApiError);
+    assert.equal(error.code, "API_UNREACHABLE");
+    assert.equal(error.status, undefined);
+    return true;
+  });
+});
+
+test("request cancellation still propagates the caller's abort reason", async t => {
+  const api = await fixtureClient(t);
+  const reason = new DOMException("Stopped by caller", "AbortError");
+  await assert.rejects(api.catalogOptions(AbortSignal.abort(reason)), error => error === reason);
+});
+
 async function fixtureClient(t) {
   const server = catalogServer().listen(0, "127.0.0.1");
   await once(server, "listening");
