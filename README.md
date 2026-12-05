@@ -6,7 +6,7 @@ Aplikasi web antarmuka pelanggan, studio konfigurasi 3D/UV interaktif, dan Dashb
 
 ## Basis Prototipe & Ruang Lingkup
 
-Frontend ini dibangun dengan mengadopsi dan memperluas prototipe [`JeremyTjahjana/giftery`](https://github.com/JeremyTjahjana/giftery):
+Frontend ini menggunakan prototipe [`JeremyTjahjana/giftery`](https://github.com/JeremyTjahjana/giftery) sebagai baseline, diimpor dari commit [`002bab451cb618d40bc1979f06bb15c09e71638f`](https://github.com/JeremyTjahjana/giftery/commit/002bab451cb618d40bc1979f06bb15c09e71638f):
 
 - **Yang Dipertahankan & Digunakan Ulang**:
   - Identitas visual krem hangat (`#FDFBF2`) & biru royal (`#2458E9`), layout studio 2 kolom, serta halaman informasi publik.
@@ -69,7 +69,28 @@ frontend/
 
 ---
 
+## Menjalankan Baseline
+
+Gunakan Node.js 20.9 atau lebih baru:
+
+```sh
+npm ci
+npm run dev
+```
+
+Buka [http://localhost:3000](http://localhost:3000). Baseline ini menggunakan data demo dan editor yang berjalan di browser; backend, autentikasi, checkout, dan penyimpanan belum terhubung.
+
+```sh
+npm run lint
+npm run build
+node --test tests/fidget-geometry.test.mjs
+```
+
+---
+
 ## Variabel Lingkungan (`.env.local`)
+
+Variabel berikut direncanakan untuk integrasi MVP; baseline tidak memerlukannya.
 
 | Variabel | Wajib | Keterangan |
 | :--- | :--- | :--- |
