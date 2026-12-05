@@ -4,6 +4,14 @@ export type ApiEnvelope<T> =
   | { success: false; error: { code: string; message: string; details?: ErrorDetail[] } };
 
 export type Category = "PUZZLE_KEYCAP" | "CLICKER_3D" | "CLICKER_2D_UV" | "KEYCHAIN_UV";
+export type PuzzleSpec = {
+  category: "PUZZLE_KEYCAP";
+  text: string;
+  fontName: string;
+  size: string;
+  baseColorHex: string;
+  letters: { character: string; textColorHex: string; bodyColorHex: string; casingStyle: "Smooth" | "Bubbly" }[];
+};
 export type FilamentColor = { code: string; name: string; hex: string };
 export type CatalogOptions = {
   filamentColors: FilamentColor[];
