@@ -148,6 +148,12 @@
 @keyframes nudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
 @keyframes softTurn { from { transform: rotate(10deg) translateY(0); } to { transform: rotate(18deg) translateY(18px); } }
 
+@media (width > 1000px) {
+  .journeyInner { display: flex; }
+  .journeyStep:not(:last-child) { flex: 1 0 auto; padding-right: 14px; }
+  .stepArrow { position: static; margin-inline: auto; }
+}
+
 @media (max-width: 1000px) {
   .hero { min-height: 720px; }
   .heroCopy { width: 54%; }
