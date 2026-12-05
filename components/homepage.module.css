@@ -1,0 +1,220 @@
+.page {
+  --home-blue: #3166e8;
+  --home-blue-deep: #17356f;
+  --home-cream: #fffaf0;
+  --home-purple: #aa8ce8;
+  overflow: clip;
+  background: var(--home-cream);
+  color: var(--home-blue-deep);
+  font-family: "Giftery Rounded", var(--font-geist), sans-serif;
+}
+
+.page h1, .page h2, .page h3, .page p, .page button, .page a, .page summary { font-family: inherit; }
+
+.hero {
+  position: relative;
+  min-height: min(780px, calc(100svh - 90px));
+  height: 720px;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(circle at 78% 18%, rgba(255,255,255,.9) 0 8%, transparent 28%), linear-gradient(125deg, #edf5ff 0%, #d7e8ff 56%, #c9ddff 100%);
+}
+
+.heroScene { position: absolute; inset: 0; z-index: 0; }
+
+.heroGlow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #eaf3ff 0%, rgba(234,243,255,.92) 28%, rgba(234,243,255,.12) 58%, transparent 78%);
+}
+
+.heroInner { position: relative; z-index: 2; height: 100%; display: flex; align-items: center; pointer-events: none; }
+.heroCopy { width: min(600px, 48%); pointer-events: auto; }
+
+.heroCopy h1 {
+  margin: 0;
+  max-width: 720px;
+  font-size: clamp(1.9rem, 4.5vw, 4.5rem);
+  font-weight: 750;
+  line-height: .95;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+
+.heroCopy h1 span { display: block; color: var(--home-blue); }
+.heroCopy p { max-width: 540px; margin: 30px 0 34px; color: #435c82; font-size: clamp(1.12rem, 1.45vw, 1.3rem); line-height: 1.58; }
+.heroActions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+
+.primaryAction, .closing > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  min-height: 58px;
+  padding: 15px 24px;
+  border-radius: 16px;
+  background: var(--home-blue);
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 12px 28px rgba(29,72,164,.18);
+  transition: transform 220ms ease, box-shadow 220ms ease, background 220ms ease;
+}
+
+.primaryAction:hover, .closing > a:hover { transform: translateY(-3px); background: #2456cc; box-shadow: 0 17px 32px rgba(29,72,164,.24); }
+.primaryAction svg, .closing > a svg { width: 20px; }
+.secondaryAction { padding: 14px 4px; color: var(--home-blue-deep); font-size: 1rem; font-weight: 700; text-decoration: underline; text-decoration-color: rgba(23,53,111,.28); text-underline-offset: 6px; }
+
+.journey { background: #2559d3; color: white; }
+.journeyInner { min-height: 132px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; }
+.journeyStep { position: relative; display: flex; align-items: center; gap: 14px; min-width: 0; font-size: clamp(1rem, 1.4vw, 1.2rem); }
+.journeyStep > span { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; background: rgba(255,255,255,.14); }
+.journeyStep svg { width: 23px; }
+.stepArrow { position: absolute; right: 26px; color: #a9c6ff; animation: nudge 1.8s ease-in-out infinite; }
+
+.products, .faq { padding-block: 120px; }
+.sectionHeading { display: flex; align-items: end; justify-content: space-between; gap: 50px; margin-bottom: 54px; }
+.sectionHeading h2, .faqHeading h2, .closing h2 { margin: 0; font-size: clamp(2.8rem, 5.2vw, 4.8rem); font-weight: 750; line-height: 1; letter-spacing: -.04em; text-wrap: balance; }
+.sectionHeading p, .faqHeading p { max-width: 420px; color: #576988; font-size: 1.08rem; line-height: 1.6; }
+
+.productList { display: grid; gap: 34px; }
+.productStory { min-height: 560px; display: grid; grid-template-columns: minmax(0,1.35fr) minmax(330px,.65fr); overflow: hidden; border-radius: 32px; }
+.productStory:nth-child(even) { grid-template-columns: minmax(330px,.65fr) minmax(0,1.35fr); }
+.productStory:nth-child(even) .productVisual { order: 2; }
+.clickerStory { background: #ffe8ef; }
+.keycapStory { background: #e7e1fb; }
+.productVisual { position: relative; min-height: 520px; overflow: hidden; background: rgba(255,255,255,.28); }
+.productVisual :global(.product-model), .productVisual :global(.key-scene) { width: 100%; height: 100%; min-height: inherit; }
+.productVisual :global(.scene-fallback) { transform: rotate(-12deg) scale(1.2); }
+.productVisual :global(.product-model) { position: relative; z-index: 1; }
+.visualBubble { position: absolute; right: 30px; bottom: 28px; padding: 13px 18px; border-radius: 14px; background: rgba(255,255,255,.92); color: var(--home-blue-deep); font-size: 1rem; font-weight: 700; box-shadow: 0 12px 30px rgba(49,52,101,.12); transform: rotate(2deg); }
+.productCopy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(40px,5vw,76px); }
+.productIcon { width: 58px; height: 58px; border-radius: 18px; display: grid; place-items: center; margin-bottom: 34px; background: white; color: var(--home-blue); box-shadow: 0 9px 24px rgba(39,57,100,.1); }
+.productIcon svg { width: 27px; }
+.productCopy h3 { margin: 0; font-size: clamp(2.2rem,3.5vw,3.4rem); font-weight: 750; letter-spacing: -.035em; }
+.productCopy p { margin: 22px 0 34px; color: #52617b; font-size: 1.06rem; line-height: 1.65; }
+.productCopy a { display: inline-flex; align-items: center; gap: 12px; color: var(--home-blue); font-size: 1.05rem; font-weight: 750; }
+.productCopy a svg { width: 20px; transition: transform 200ms ease; }
+.productCopy a:hover svg { transform: translate(3px,-3px); }
+
+.reviews { padding-block: 110px; background: #e7f1ff; }
+.reviewGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; }
+.reviewCard { min-height: 390px; display: flex; flex-direction: column; padding: 34px; border-radius: 24px; background: #fffdf8; box-shadow: 0 16px 36px rgba(36,70,126,.09); transition: transform 220ms ease, box-shadow 220ms ease; }
+.reviewCard:nth-child(2) { transform: translateY(18px); }
+.reviewCard:hover { transform: translateY(-5px) rotate(-.5deg); box-shadow: 0 22px 42px rgba(36,70,126,.14); }
+.stars { display: flex; gap: 6px; color: #efac39; }
+.stars svg { width: 20px; }
+.reviewCard blockquote { margin: 30px 0 36px; color: var(--home-blue-deep); font-size: clamp(1.18rem,1.5vw,1.35rem); line-height: 1.6; }
+.reviewer { display: flex; align-items: center; gap: 14px; margin-top: auto; }
+.reviewer > span { width: 50px; height: 50px; flex: 0 0 50px; display: grid; place-items: center; border-radius: 16px; color: #263f70; font-size: 1.1rem; font-weight: 750; }
+.reviewer strong { display: block; font-size: 1.05rem; }
+.reviewer p { margin-top: 3px; color: #6c7890; font-size: .94rem; line-height: 1.45; }
+.pink { background: #f7ccda; }
+.blue { background: #c9dcff; }
+.mint { background: #cceade; }
+
+.faq { display: grid; grid-template-columns: minmax(280px,.7fr) minmax(0,1.3fr); gap: clamp(60px,10vw,150px); align-items: start; }
+.faqHeading > svg { width: 42px; height: 42px; margin-bottom: 30px; color: var(--home-purple); }
+.faqHeading p { margin-top: 24px; }
+.faq :global(.faq-list details) { margin-bottom: 14px; overflow: hidden; border: 1px solid #d4dfef; border-radius: 24px; background: #fffdf8; transition: border-color 180ms ease, background 180ms ease; }
+.faq :global(.faq-list details:has(summary:hover)),
+.faq :global(.faq-list details[open]) { border-color: #a7c0ef; background: #fffdf8; }
+.faq :global(.faq-list summary) { display: flex; align-items: center; justify-content: flex-start; box-sizing: border-box; width: 100%; min-height: 72px; gap: 15px; padding: 18px 24px; border: 0; border-radius: 0; background: transparent; color: var(--home-blue-deep); text-align: left; font-size: 1.08rem; font-weight: 700; transition: color 180ms ease; }
+.faq :global(.faq-list summary:hover),
+.faq :global(.faq-list details[open] summary) { border: 0; background: transparent; color: #2458d1; }
+.faq :global(.faq-index) { flex: 0 0 25px; color: var(--home-blue); font-size: .94rem; }
+.faq :global(.faq-chevron) { margin-left: auto; flex: 0 0 auto; }
+.faq :global(.faq-list p) { margin: 0; padding: 0 24px 24px 64px; color: #596a85; font-size: 1rem; line-height: 1.7; }
+
+.closing { position: relative; min-height: 390px; margin-bottom: 90px; padding: clamp(46px,7vw,90px); overflow: hidden; border-radius: 32px; display: flex; align-items: center; justify-content: space-between; gap: 40px; background: #285edb; color: white; }
+.closing > div:first-child { position: relative; z-index: 2; }
+.closing h2 { color: white; }
+.closing p { max-width: 510px; margin-top: 24px; color: #dce8ff; font-size: 1.12rem; line-height: 1.6; }
+.closing > a { position: relative; z-index: 2; flex: 0 0 auto; background: white; color: #2456cc; }
+.closing > a:hover { background: #fff8dd; }
+.closingOrb { position: absolute; right: 22%; top: -38%; width: 440px; height: 440px; border-radius: 120px; display: grid; place-items: center; background: rgba(255,255,255,.08); color: rgba(255,255,255,.08); font-size: 16rem; font-weight: 750; transform: rotate(14deg); animation: softTurn 12s ease-in-out infinite alternate; }
+
+.page :global(.hero-model-controls) { position: absolute; z-index: 4; right: max(56px,calc((100vw - 1320px)/2)); bottom: 46px; display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 20px; background: rgba(255,255,255,.92); box-shadow: 0 18px 42px rgba(40,69,125,.16); backdrop-filter: blur(12px); }
+.page :global(.hero-product-switch) { display: flex; padding: 4px; border-radius: 14px; background: #eaf1ff; }
+.page :global(.hero-product-switch button) { min-height: 42px; padding: 8px 14px; border: 0; border-radius: 11px; background: transparent; color: #476083; font-size: .94rem; font-weight: 700; }
+.page :global(.hero-product-switch button.selected) { background: white; color: #2458d1; box-shadow: 0 5px 14px rgba(36,88,209,.12); }
+.page :global(.hero-colors) { display: flex; gap: 8px; padding-right: 4px; }
+.page :global(.hero-colors button) { width: 32px; height: 32px; padding: 0; border: 4px solid white; border-radius: 50%; box-shadow: 0 0 0 1px rgba(23,53,111,.16); transition: transform 180ms ease, box-shadow 180ms ease; }
+.page :global(.hero-colors button.multicolor) { background: conic-gradient(#608ee3, #a780dc, #ec9eb8, #f3cd70, #6dbba4, #608ee3); }
+.page :global(.hero-colors button.selected) { transform: translateY(-3px) scale(1.08); box-shadow: 0 0 0 2px #2559d3; }
+
+@keyframes nudge { 0%,100% { transform: translateX(0); } 50% { transform: translateX(5px); } }
+@keyframes softTurn { from { transform: rotate(10deg) translateY(0); } to { transform: rotate(18deg) translateY(18px); } }
+
+@media (max-width: 1000px) {
+  .hero { min-height: 720px; }
+  .heroCopy { width: 54%; }
+  .journeyInner { min-height: 150px; }
+  .journeyStep { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .stepArrow { top: 15px; right: 20px; }
+  .productStory, .productStory:nth-child(even) { grid-template-columns: minmax(0,1fr) minmax(280px,.8fr); }
+  .reviewGrid { gap: 14px; }
+  .reviewCard { min-height: 420px; padding: 26px; }
+}
+
+@media (max-width: 700px) {
+  .hero { height: calc(100svh - 72px); min-height: 740px; max-height: 810px; }
+  .heroInner { align-items: flex-start; }
+  .heroCopy { width: 100%; padding-top: 44px; }
+  .heroCopy h1 { max-width: none; font-size: clamp(1.9rem, 4.5vw, 4.5rem); line-height: .98; }
+  .heroCopy p { max-width: 355px; margin: 22px 0 24px; font-size: 1.06rem; line-height: 1.5; }
+  .heroActions { gap: 12px; }
+  .primaryAction { min-height: 54px; padding: 14px 18px; }
+  .secondaryAction { padding-inline: 2px; }
+  .heroGlow { background: linear-gradient(180deg,#eaf3ff 0%,rgba(234,243,255,.92) 38%,rgba(234,243,255,.18) 58%,transparent 72%); }
+  .page :global(.hero-model-controls) { right: 20px; bottom: 22px; left: 20px; justify-content: space-between; gap: 8px; border-radius: 18px; }
+  .page :global(.hero-product-switch button) { min-height: 40px; padding: 7px 10px; font-size: .88rem; }
+  .page :global(.hero-colors) { gap: 6px; }
+  .page :global(.hero-colors button) { width: 28px; height: 28px; }
+  .journeyInner { grid-template-columns: 1fr 1fr; gap: 0; padding-block: 16px; }
+  .journeyStep { min-height: 98px; flex-direction: row; align-items: center; padding-right: 8px; font-size: .98rem; }
+  .journeyStep > span { width: 42px; height: 42px; flex: 0 0 42px; }
+  .stepArrow { display: none; }
+  .products, .faq { padding-block: 78px; }
+  .sectionHeading { display: block; margin-bottom: 36px; }
+  .sectionHeading h2, .faqHeading h2, .closing h2 { font-size: clamp(2.65rem,12vw,3.7rem); }
+  .sectionHeading p { margin-top: 20px; font-size: 1.02rem; }
+  .productList { gap: 24px; }
+  .productStory, .productStory:nth-child(even) { min-height: 0; display: flex; flex-direction: column; border-radius: 24px; }
+  .productStory:nth-child(even) .productVisual { order: 0; }
+  .productVisual { min-height: 350px; }
+  .visualBubble { right: 18px; bottom: 18px; }
+  .productCopy { padding: 34px 28px 40px; }
+  .productIcon { width: 52px; height: 52px; margin-bottom: 26px; }
+  .productCopy h3 { font-size: 2.45rem; }
+  .productCopy p { margin: 18px 0 28px; font-size: 1rem; }
+  .reviews { padding-block: 76px; }
+  .reviewGrid { display: flex; gap: 16px; width: calc(100% + 20px); overflow-x: auto; padding: 0 20px 20px 0; scroll-snap-type: x mandatory; scrollbar-color: #9bb9ed transparent; }
+  .reviewCard, .reviewCard:nth-child(2) { min-height: 340px; flex: 0 0 88%; padding: 28px; transform: none; scroll-snap-align: start; }
+  .reviewCard blockquote { margin: 24px 0 30px; font-size: 1.18rem; }
+  .faq { grid-template-columns: 1fr; gap: 34px; }
+  .faqHeading > svg { margin-bottom: 20px; }
+  .faqHeading p { margin-top: 18px; }
+  .faq :global(.faq-list summary) { min-height: 68px; padding: 16px 20px; font-size: 1rem; }
+  .faq :global(.faq-index) { display: none; }
+  .faq :global(.faq-list p) { padding: 0 20px 22px; }
+  .closing { min-height: 450px; margin-bottom: 48px; padding: 42px 28px; border-radius: 24px; flex-direction: column; align-items: flex-start; justify-content: center; }
+  .closing p { font-size: 1.04rem; }
+  .closingOrb { right: -150px; top: -80px; }
+}
+
+@media (max-width: 390px) {
+  .hero { min-height: 740px; }
+  .heroCopy h1 { font-size: 1.9rem; }
+  .secondaryAction { display: none; }
+  .page :global(.hero-model-controls) { padding: 8px; }
+  .page :global(.hero-colors button) { width: 25px; height: 25px; }
+  .journeyStep { font-size: .9rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepArrow, .closingOrb { animation: none; }
+  .primaryAction, .closing > a, .reviewCard, .productCopy a svg, .page :global(.hero-colors button) { transition: none; }
+}

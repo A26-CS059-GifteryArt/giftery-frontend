@@ -1,0 +1,15 @@
+"use client";
+import { useState } from "react";
+import styles from "./maker.module.css";
+export const filamentColors = [
+  ["#ffffff","Putih"],["#20242b","Hitam"],["#2458e9","Biru"],["#e34b4b","Merah"],
+  ["#f4c542","Kuning"],["#58ad86","Hijau"],["#efa4b8","Pink"],["#ad8ce8","Ungu"],
+];
+export function ColorPicker({label,value,onChange,active=false}:{label:string;value:string;onChange:(value:string)=>void;active?:boolean}){
+  const [custom,setCustom]=useState(false);
+  return <details className={styles.palettePicker} open={active}><summary><i style={{background:value}}/>{label}<span>{value.toUpperCase()}</span></summary>
+    <div className={styles.filaments}>{filamentColors.map(([color,name])=><button key={color} type="button" aria-label={`${label}: ${name}`} aria-pressed={value.toLowerCase()===color} onClick={()=>onChange(color)}><i style={{background:color}}/><span>{name}</span></button>)}</div>
+    <button type="button" className={styles.linkButton} aria-expanded={custom} onClick={()=>setCustom(!custom)}>Warna custom {custom?"−":"+"}</button>
+    {custom&&<label className={styles.customColor}>Pilih warna sendiri<input type="color" aria-label={`${label}: warna custom`} value={value} onChange={e=>onChange(e.target.value)}/></label>}
+  </details>;
+}
