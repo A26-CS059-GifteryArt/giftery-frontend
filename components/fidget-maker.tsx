@@ -4,11 +4,13 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { ArrowDownToLine, Check, ChevronDown, ImagePlus, LoaderCircle, Minus, Plus, RotateCcw, Type, Upload } from "lucide-react";
 import { downloadBlob, fonts, maxArtworkBytes, rasterize, readArtwork } from "@/lib/fidget/artwork";
 import { resolveClickerGeometry } from "@/lib/fidget/catalog-geometry.mjs";
+import { clickerColorCount } from "@/lib/fidget/clicker-colors.mjs";
 import { initialSettings, type Model, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
 import { layoutOnA1 } from "@/public/fidget-runtime/plate.mjs";
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
 import { ColorPicker } from "./fidget/color-picker";
 import { CatalogMappings, CatalogStatus, useCatalog } from "./fidget/catalog";
+import { ArtworkAnalysisStatus, useArtworkAnalysis } from "./fidget/artwork-analysis";
 import Image from "next/image";
 import styles from "./fidget/maker.module.css";
 
@@ -74,6 +76,12 @@ export function FidgetMaker() {
   const empty=settings.source==="text"?!settings.text.trim():!settings.image;
   const busy=result?.key!==key && !error && !empty;
   const ready=!!model && result?.key===key && !error && !empty;
+  const colorLimit=Math.min(4,Math.max(1,rules?.maxFilamentColors3D??4));
+  const imageMode=settings.source==="image";
+  const analysis=useArtworkAnalysis(imageMode?settings.image:null,settings.imageName,settings.strip);
+  const printColors=ready?clickerColorCount(model.parts,colors):0;
+  const needsUv=printColors>colorLimit||analysis.status==="ready"&&(!analysis.data.eligibleFor3D||analysis.data.detectedColorCount>colorLimit);
+  const canExport=ready&&!needsUv&&(!imageMode||analysis.status==="ready");
   const fitsPlate=useMemo(()=>model!==null&&layoutOnA1([model.cap,model.housing])!==null,[model]);
   const set=<K extends keyof Settings>(field:K,value:Settings[K])=>setSettings(previous=>({...previous,[field]:value}));
   const setPreview=<K extends keyof ViewSettings>(field:K,value:ViewSettings[K])=>setView(previous=>({...previous,[field]:value}));
@@ -129,7 +137,7 @@ export function FidgetMaker() {
   }
   function pickColor(id:string) {setSelected(id);const input=colorInputs.current[id];const details=input?.closest("details");if(details)details.open=true;input?.scrollIntoView({behavior:"smooth",block:"nearest"});}
   async function exportFile(format:"stl"|"3mf") {
-    if(!ready||!model||exporting||(format==="3mf"&&!fitsPlate))return;
+    if(!canExport||!model||exporting||(format==="3mf"&&!fitsPlate))return;
     setExporting(true);setNotice("");
     const worker=new Worker("/fidget-runtime/worker.mjs",{type:"module"});exportWorker.current=worker;
     worker.onmessage=({data})=>{if(data.error)setNotice(data.error);else{downloadBlob(data.file,`giftery-clicker.${format==="stl"?"zip":"3mf"}`,format==="stl"?"application/zip":"model/3mf");setNotice("File siap. Unduhan sudah dimulai.");}setExporting(false);worker.terminate();exportWorker.current=null;};
@@ -168,6 +176,10 @@ export function FidgetMaker() {
     <aside className={styles.panel}>
       <header className={styles.intro}><p>CLICKER MAKER</p><h1>Fidget Clicker</h1><span>Kreasikan kata atau gambar kamu.</span></header>
       <CatalogStatus status={status}/>
+      {needsUv&&<div className={styles.warning} role="alert">
+        {analysis.status==="ready"&&!analysis.data.eligibleFor3D&&analysis.data.warningMessage?analysis.data.warningMessage:
+          `Clicker 3D mendukung maksimal ${colorLimit} warna filamen. Kurangi warna atau gunakan Clicker 2D (UV).`}
+      </div>}
       <Step number="01" title="Artwork">
         <div className={styles.tabs}><button aria-pressed={settings.source==="text"} onClick={()=>{set("source","text");setColors({});}}><Type size={16}/>Teks</button><button aria-pressed={settings.source==="image"} onClick={()=>{set("source","image");setColors({});}}><ImagePlus size={16}/>Gambar</button></div>
         {settings.source==="text"?<>
@@ -181,11 +193,12 @@ export function FidgetMaker() {
             {settings.image?<Image src={settings.image} alt="Artwork yang diunggah" width={120} height={90} unoptimized/>:<ImagePlus size={28}/>}<strong>{settings.imageName||"Pilih atau tarik gambar ke sini"}</strong><span>PNG, JPG, WEBP, SVG · maks. {uploadLimitLabel} MB</span>
           </button>
           <Toggle label="Hapus latar putih" checked={settings.strip} onChange={v=>set("strip",v)}/>
+          <ArtworkAnalysisStatus analysis={analysis}/>
           <p className={styles.hint}>Warna utama gambar mengisi keycap.</p>
         </>}
       </Step>
       <Step number="02" title="Colors">
-        {settings.source==="image"?<Range label="Jumlah warna artwork" value={settings.colorCount} min={2} max={8} onChange={v=>{set("colorCount",v);setColors({});}}/>:<p className={styles.label}>Warna artwork <span>{artworkParts.length} warna</span></p>}
+        {settings.source==="image"?<Range label="Jumlah warna gambar" value={settings.colorCount} min={2} max={Math.max(2,colorLimit)} onChange={v=>{set("colorCount",v);setColors({});}}/>:<p className={styles.label}>Warna desain <span>{artworkParts.length} warna</span></p>}
         <div className={styles.colors}>{artworkParts.map((part,i)=>colorControl(part.id,settings.source==="text"&&settings.split?`Huruf ${Number(part.id.split("-")[1])+1} · ${Array.from(settings.text)[Number(part.id.split("-")[1])]}`:`Artwork ${i+1}`,part.color))}</div>
         <p className={styles.hint}>Klik bagian model untuk mengganti warna.</p>
         <div className={styles.colors}>{colorControl("cap","Keycap",model?.parts.find(p=>p.id==="cap")?.color||"#f4e7ce")}{colorControl("housing","Housing","#263147")}</div>
@@ -220,8 +233,9 @@ export function FidgetMaker() {
         {mappings && <CatalogMappings mappings={mappings}/>}
         {ready&&!fitsPlate&&<p className={styles.warning} role="alert">Cap dan casing tidak muat bersama pada satu plate A1. Pilih ukuran lebih kecil atau unduh STL untuk beberapa plate.</p>}
         {model?.warnings.map(w=><p key={w} className={styles.warning}>{w}</p>)}
-        <button className={styles.primary} disabled={!ready||!fitsPlate||exporting} onClick={()=>void exportFile("3mf")}>{exporting?<LoaderCircle size={17} className={styles.spin}/>:<ArrowDownToLine size={17}/>}Unduh 3MF berwarna</button>
-        <div className={styles.exportRow}><button disabled={!ready||exporting} onClick={()=>void exportFile("stl")}><ArrowDownToLine size={15}/>STL (.zip)</button><button disabled={!ready} onClick={()=>void savePNG()}><ArrowDownToLine size={15}/>Preview PNG</button></div>
+        {imageMode&&analysis.status==="error"&&<p className={styles.warning}>Ekspor 3D memerlukan hasil analisis gambar dari katalog.</p>}
+        <button className={styles.primary} disabled={!canExport||!fitsPlate||exporting} onClick={()=>void exportFile("3mf")}>{exporting?<LoaderCircle size={17} className={styles.spin}/>:<ArrowDownToLine size={17}/>}Unduh 3MF berwarna</button>
+        <div className={styles.exportRow}><button disabled={!canExport||exporting} onClick={()=>void exportFile("stl")}><ArrowDownToLine size={15}/>STL (.zip)</button><button disabled={!ready} onClick={()=>void savePNG()}><ArrowDownToLine size={15}/>Preview PNG</button></div>
         <p className={styles.hint}>3MF berwarna · STL cap & casing terpisah. Switch tidak ikut diekspor.</p>
         <p className={styles.hint}>Uji cetak untuk memastikan kecocokan switch.</p>
         <div className={styles.saveRow}><button onClick={()=>downloadBlob(JSON.stringify({version:1,settings,colors,fontAsset:fontAsset?.name===settings.font?fontAsset:null},null,2),"giftery-clicker.json","application/json")}>Simpan desain</button><button onClick={()=>designInput.current?.click()}>Muat desain</button></div>

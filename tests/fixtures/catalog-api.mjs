@@ -13,6 +13,12 @@ export const mappings = [
 ];
 export const admin = { id: "usr_1", name: "Operator Produksi", email: "operator@example.test", role: "OPERATOR" };
 export const unauthorized = { code: "UNAUTHORIZED", message: "Token tidak valid.", details: [{ field: "token", message: "Masuk kembali." }] };
+export const artwork = {
+  uploadToken: "tmp_art_fixture", fileName: "motif.png", mimeType: "image/png", sizeBytes: 3,
+  widthPx: 600, heightPx: 400, detectedColorCount: 5,
+  dominantColors: ["#112233", "#445566", "#778899", "#aabbcc", "#ddeeff"],
+  eligibleFor3D: false, recommendedCategory: "CLICKER_2D_UV",
+};
 
 export function catalogServer() {
   return createServer(async (request, response) => {
@@ -23,6 +29,14 @@ export function catalogServer() {
     };
     const success = data => send(200, { success: true, data });
     if (request.method === "GET" && url.pathname === "/api/v1/catalog/options" && !request.headers.authorization) return success(options);
+    if (request.method === "POST" && url.pathname === "/api/v1/uploads/artwork" && request.headers["content-type"]?.startsWith("multipart/form-data;") && !request.headers.authorization) {
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      const form = await new Response(Buffer.concat(chunks), { headers: { "Content-Type": request.headers["content-type"] } }).formData();
+      const file = form.get("file");
+      if (file?.name === "motif.png" && file.type === "image/png" && await file.text() === "png" && form.get("removeWhiteBg") === "false") return success(artwork);
+      return send(400, { success: false, error: { code: "INVALID_FILE", message: "Gambar tidak valid." } });
+    }
     if (request.method === "GET" && url.pathname === "/api/v1/catalog/shopee-mappings" && !request.headers.authorization) {
       return success(mappings.filter(mapping => mapping.category === url.searchParams.get("category")));
     }

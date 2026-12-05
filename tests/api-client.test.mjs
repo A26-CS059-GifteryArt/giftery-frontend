@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { test } from "node:test";
 import { ApiError, createApiClient } from "../lib/api/client.mjs";
-import { admin, catalogServer, mappings, options, unauthorized } from "./fixtures/catalog-api.mjs";
+import { admin, artwork, catalogServer, mappings, options, unauthorized } from "./fixtures/catalog-api.mjs";
 
 test("catalog requests use the /api/v1 base and return category-filtered mappings", async t => {
   const api = await fixtureClient(t);
@@ -54,6 +54,13 @@ test("request cancellation still propagates the caller's abort reason", async t 
   const api = await fixtureClient(t);
   const reason = new DOMException("Stopped by caller", "AbortError");
   await assert.rejects(api.catalogOptions(AbortSignal.abort(reason)), error => error === reason);
+});
+
+test("artwork upload sends the multipart file and background selection and reads the UV recommendation", async t => {
+  const api = await fixtureClient(t);
+  const motif = new File(["png"], "motif.png", { type: "image/png" });
+  assert.deepEqual(await api.uploadArtwork(motif, false), artwork);
+  await assert.rejects(api.uploadArtwork(motif, true), { code: "INVALID_FILE", status: 400 });
 });
 
 async function fixtureClient(t) {

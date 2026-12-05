@@ -12,6 +12,19 @@ export type PuzzleSpec = {
   baseColorHex: string;
   letters: { character: string; textColorHex: string; bodyColorHex: string; casingStyle: "Smooth" | "Bubbly" }[];
 };
+export type ArtworkUpload = {
+  uploadToken: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  widthPx: number;
+  heightPx: number;
+  detectedColorCount: number;
+  dominantColors: string[];
+  eligibleFor3D: boolean;
+  recommendedCategory: "CLICKER_3D" | "CLICKER_2D_UV";
+  warningMessage?: string;
+};
 export type FilamentColor = { code: string; name: string; hex: string };
 export type CatalogOptions = {
   filamentColors: FilamentColor[];
