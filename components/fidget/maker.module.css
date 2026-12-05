@@ -46,7 +46,7 @@
 .workspaceFoot{border-color:var(--line);background:#f8fbff}.panel{border-color:var(--line);background:#fffdf8}.intro p{display:none}.intro h1{font-family:inherit;color:var(--ink);font-size:32px;font-weight:750;letter-spacing:-1.2px}.intro>span{font-size:15px}
 .step{border-color:#dbe5f2;border-radius:16px;background:#fffdf8}.step>summary{padding:17px 16px;min-height:60px}.step>summary:hover{background:#f3f7ff;border-radius:16px}.step>summary h2{font-size:16px;font-weight:750}.step>summary>span{color:#3166e8}.stepContent{padding:18px 16px}.tabs{border:0;border-radius:14px;background:#eaf1ff}.tabs button{border-radius:10px}.tabs button[aria-pressed=true]{border:0;background:#fff;color:#2458d1;box-shadow:0 4px 10px rgba(33,61,117,.1)}
 .textLabel input,.selectLabel select{border-color:#d5e1f2;border-radius:12px;background:#fffdf8}.fontGrid button,.shapes button,.palettePicker,.fitPanel{border-color:#d5e1f2;border-radius:14px;background:#fffdf8}.fontGrid button[aria-pressed=true],.shapes button[aria-pressed=true]{border-color:#8caef0;background:#eaf2ff}.primary{border-radius:14px;background:#3166e8;border-color:#3166e8;box-shadow:0 8px 18px rgba(49,102,232,.16)}.primary:hover{background:#2456cc}.exportRow button{border-color:#d5e1f2;border-radius:12px;background:#fff}.warning{border-radius:12px}.notice{border-radius:16px}
-@media(max-width:850px){.maker{width:calc(100vw - 24px);margin:8px auto 0;border-radius:22px}.workspace{top:0}.panel{padding:22px 18px}.intro h1{font-size:30px}}
+@media(max-width:850px){.maker{width:100%;margin:8px auto 0;border-radius:22px}.workspace{top:0}.panel{padding:22px 18px}.intro h1{font-size:30px}}
 
 @media(min-width:851px){.maker{width:100%;margin:12px 0 0}}
 
@@ -55,3 +55,8 @@
 @font-face{font-family:"Giftery Mono";src:url('/fidget-runtime/fonts/mono.ttf') format('truetype');font-weight:900;font-display:block}
 @font-face{font-family:"Giftery Rounded";src:url('/fidget-runtime/fonts/rounded.ttf') format('truetype');font-weight:100 900;font-display:block}
 .catalogMapping{display:grid;gap:6px}
+.uvControls{display:grid;gap:14px;margin-top:16px}
+.uvReference{display:grid;gap:8px;margin:0;font-size:14px}
+.uvReference canvas{display:block;width:100%;max-width:260px;height:auto;border:1px solid var(--line);margin:auto}
+.analysisColors{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.analysisColors span{width:17px;height:17px;border:1px solid #142d4630;border-radius:50%}

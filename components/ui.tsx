@@ -89,6 +89,12 @@ export function ProductCards() {
           </span>
         </div>
       </Link>
+      <Link className="product-card" href="/generator/keychain-uv">
+        <div className="product-info">
+          <div><h3>Gantungan Kunci UV</h3><p>Atur posisi gambar berwarna pada gantungan kunci.</p></div>
+          <ArrowUpRight size={23}/>
+        </div>
+      </Link>
     </div>
   );
 }

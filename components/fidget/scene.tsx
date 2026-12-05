@@ -8,14 +8,16 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import type { Model, ViewSettings } from "@/lib/fidget/types";
 
 export type SceneHandle = { reset: () => void; zoom: (amount: number) => void; png: () => Promise<Blob | null> };
-type Props = { model: Model | null; colors: Record<string, string>; view: ViewSettings; onPick: (id: string) => void };
-type Runtime = { renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; product: THREE.Group; grid: THREE.Mesh; plateBody: THREE.Mesh; reference: THREE.Group; switchTemplate: THREE.Group; render: () => void; reset: () => void; size: number; framed: boolean; angle: ViewSettings["angle"] };
+type SceneModel = Pick<Model, "parts" | "width" | "depth" | "modules"> & Partial<Pick<Model, "switches" | "switchX" | "switchY" | "switchZ">>;
+type Surface = { canvas: HTMLCanvasElement; partId: string; x: number; y: number; width: number; height: number; top: number };
+type Props = { model: SceneModel | null; colors: Record<string, string>; view: ViewSettings; onPick: (id: string) => void; surface?: Surface; closeup?: boolean };
+type Runtime = { renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; controls: OrbitControls; product: THREE.Group; grid: THREE.Mesh; plateBody: THREE.Mesh; reference: THREE.Group; switchTemplate: THREE.Group; render: () => void; reset: () => void; size: number; framed: boolean; angle: ViewSettings["angle"]; closeup: boolean };
 
 function dispose(group: THREE.Object3D) {
   group.traverse(o => { if ((o instanceof THREE.Mesh || o instanceof THREE.LineSegments)) { o.geometry.dispose(); const materials = Array.isArray(o.material) ? o.material : [o.material]; materials.forEach(m => m.dispose()); } });
 }
 
-export const FidgetScene = forwardRef<SceneHandle, Props>(function FidgetScene({ model, colors, view, onPick }, ref) {
+export const FidgetScene = forwardRef<SceneHandle, Props>(function FidgetScene({ model, colors, view, onPick, surface, closeup=false }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const live = useRef<Runtime | null>(null);
   const pick = useRef(onPick);
@@ -32,13 +34,13 @@ export const FidgetScene = forwardRef<SceneHandle, Props>(function FidgetScene({
     if (!element) return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true }); }
-    catch { setError("Preview 3D membutuhkan WebGL. Aktifkan akselerasi grafis di browser."); return; }
+    catch { setError("Pratinjau 3D membutuhkan WebGL. Aktifkan akselerasi grafis di peramban."); return; }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor("#f4f1ea");
     renderer.localClippingEnabled = true;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     element.appendChild(renderer.domElement);
-    renderer.domElement.setAttribute("aria-label", "Model clicker 3D. Geser untuk memutar, gulir untuk zoom, klik bagian untuk memilih warna.");
+    renderer.domElement.setAttribute("aria-label", "Model 3D. Geser untuk memutar, gulir untuk memperbesar.");
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, 1, 1, 3000);
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -89,10 +91,10 @@ export const FidgetScene = forwardRef<SceneHandle, Props>(function FidgetScene({
     const plateBody=new THREE.Mesh(new THREE.ExtrudeGeometry(plateOutline,{depth:2,bevelEnabled:false,curveSegments:12}),new THREE.MeshStandardMaterial({color:"#687078",roughness:.9}));
     plateBody.rotation.x=-Math.PI/2;plateBody.position.y=-2.4;scene.add(plateBody);
     const render = () => renderer.render(scene, camera);
-    const runtime: Runtime = { renderer, scene, camera, controls, product, grid, plateBody, reference, switchTemplate, render, size:56, framed:false, angle:"perspective", reset: () => {
+    const runtime: Runtime = { renderer, scene, camera, controls, product, grid, plateBody, reference, switchTemplate, render, size:56, framed:false, angle:"perspective", closeup:false, reset: () => {
       product.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(product);
-      if(runtime.angle!=="bottom") {box.expandByPoint(new THREE.Vector3(-138,-3,-146));box.expandByPoint(new THREE.Vector3(138,0,138));}
+      if(runtime.angle!=="bottom"&&!runtime.closeup) {box.expandByPoint(new THREE.Vector3(-138,-3,-146));box.expandByPoint(new THREE.Vector3(138,0,138));}
       const center = box.isEmpty()?new THREE.Vector3(0,8,0):box.getCenter(new THREE.Vector3());
       const extent = box.isEmpty()?new THREE.Vector3(56,14,25):box.getSize(new THREE.Vector3());
       const distance = Math.max(extent.x / Math.max(.4,camera.aspect), extent.z, extent.y*1.5)*2.2;
@@ -137,6 +139,8 @@ export const FidgetScene = forwardRef<SceneHandle, Props>(function FidgetScene({
     return () => {renderer.domElement.removeEventListener("pointermove",pointerMove);renderer.domElement.removeEventListener("pointerleave",pointerLeave);live.current=null; observer.disconnect(); controls.dispose(); dispose(scene); dispose(switchTemplate); renderer.dispose(); renderer.domElement.removeEventListener("pointerdown",pointerDown);renderer.domElement.removeEventListener("pointerup",pointerUp);renderer.domElement.remove();};
   }, []);
 
+  useEffect(() => { if(live.current)live.current.closeup=closeup; },[closeup]);
+
   useEffect(() => {
     const r=live.current; if(!r) return;
     dispose(r.product); r.product.clear();r.reference.visible=false;
@@ -150,7 +154,8 @@ export const FidgetScene = forwardRef<SceneHandle, Props>(function FidgetScene({
         mesh.userData={id:part.id,group:part.group,outline};r.product.add(mesh);
       }
       r.reference.clear();
-      for(const at of model.switches || [{x:model.switchX,y:model.switchY,z:model.switchZ}]) {
+      const switches=model.switches??(model.switchX!==undefined?[{x:model.switchX,y:model.switchY??0,z:model.switchZ??0}]:[]);
+      for(const at of switches) {
         const instance=r.switchTemplate.clone(true);instance.position.set(at.x,at.y,at.z);r.reference.add(instance);
       }
       r.size=Math.max(model.width,model.depth);
@@ -185,6 +190,29 @@ export const FidgetScene = forwardRef<SceneHandle, Props>(function FidgetScene({
     (r.grid.material as THREE.ShaderMaterial).uniforms.showGrid.value=view.grid?1:0;
     r.render();
   },[model,colors,view]);
+  useEffect(()=>{
+    const r=live.current;
+    if(!r||!surface||!model)return;
+    const mesh=r.product.children.find(object=>object.userData.id===surface.partId) as THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>|undefined;
+    if(!mesh)return;
+    const attribute=mesh.geometry.getAttribute("position");
+    const uv=new Float32Array(attribute.count*2);
+    for(let i=0;i<attribute.count;i+=3){
+      if([i,i+1,i+2].some(vertex=>Math.abs(attribute.getZ(vertex)-surface.top)>=.001))continue;
+      for(let v=i;v<i+3;v++){
+        uv[2*v]=.5+(attribute.getX(v)-surface.x)/surface.width;
+        uv[2*v+1]=.5+(attribute.getY(v)-surface.y)/surface.height;
+      }
+    }
+    mesh.geometry.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+    const texture=new THREE.CanvasTexture(surface.canvas);
+    texture.colorSpace=THREE.SRGBColorSpace;
+    mesh.material.map=texture;
+    mesh.material.color.set("#ffffff");
+    mesh.material.needsUpdate=true;
+    r.render();
+    return()=>{mesh.material.map=null;mesh.material.needsUpdate=true;texture.dispose();};
+  },[model,surface,colors,view]);
   useEffect(()=>{live.current?.reset();},[view.mode,view.angle]);
   return <div ref={host} style={{position:"absolute",inset:0,overflow:"hidden"}}>{error && <p role="alert" style={{padding:24}}>{error}</p>}</div>;
 });

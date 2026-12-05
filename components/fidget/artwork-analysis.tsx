@@ -35,9 +35,13 @@ export function useArtworkAnalysis(image:string|null,name:string,strip:boolean) 
   return result?.key===request?result.analysis:{status:"loading"} as const;
 }
 
-export function ArtworkAnalysisStatus({analysis}:{analysis:ReturnType<typeof useArtworkAnalysis>}) {
+export function ArtworkAnalysisStatus({analysis,showRecommendation=true}:{analysis:ReturnType<typeof useArtworkAnalysis>;showRecommendation?:boolean}) {
   if(analysis.status==="loading")return <p role="status" className={styles.hint}>Mengunggah dan menganalisis gambar…</p>;
   if(analysis.status==="error")return <p role="status" className={styles.warning}>{analysis.message} Pratinjau lokal tetap tersedia.</p>;
-  if(analysis.status==="ready")return <p role="status" className={styles.hint}>Gambar dianalisis: {analysis.data.detectedColorCount} warna · {analysis.data.widthPx} × {analysis.data.heightPx} piksel.</p>;
+  if(analysis.status==="ready")return <div role="status">
+    <p className={styles.hint}>Gambar dianalisis: {analysis.data.detectedColorCount} warna · {analysis.data.widthPx} × {analysis.data.heightPx} piksel.</p>
+    {showRecommendation&&<p className={styles.hint}>{analysis.data.eligibleFor3D?"Jumlah warna gambar memenuhi batas 3D.":"Jumlah warna gambar melebihi batas 3D."} Saran: {analysis.data.recommendedCategory==="CLICKER_2D_UV"?"Clicker 2D (UV)":"Clicker 3D"}.</p>}
+    <div className={styles.analysisColors} aria-label="Warna dominan">{analysis.data.dominantColors.map((color,i)=><span key={i} title={color} style={{background:color}}/>)}</div>
+  </div>;
   return null;
 }

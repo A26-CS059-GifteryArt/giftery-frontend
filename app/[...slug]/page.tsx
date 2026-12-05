@@ -18,10 +18,14 @@ import {
 } from "@/components/previews";
 import { designs, rupiah } from "@/lib/demo";
 import ProductVisual from "@/components/product-visual";
+const studios = {
+  "generator/fidget-clicker": { studio: "clicker", title: "Fidget Clicker" },
+  "generator/puzzle-keycap": { studio: "puzzle", title: "Puzzle Keycap" },
+  "generator/keychain-uv": { studio: "keychain", title: "Gantungan Kunci UV" },
+} as const;
 const routes = [
   "generator",
-  "generator/fidget-clicker",
-  "generator/puzzle-keycap",
+  ...Object.keys(studios),
   "dashboard",
   "masuk",
   "akun",
@@ -52,7 +56,8 @@ export async function generateMetadata({
     privasi: "Privasi",
     ketentuan: "Ketentuan",
   };
-  return { title: names[slug.join("/")] || "Studio personal" };
+  const path=slug.join("/");
+  return { title: studios[path as keyof typeof studios]?.title || names[path] || "Studio personal" };
 }
 export default async function Page({
   params,
@@ -61,6 +66,7 @@ export default async function Page({
 }) {
   const { slug } = await params;
   const path = slug.join("/");
+  const editor=studios[path as keyof typeof studios];
   if (!routes.includes(path)) notFound();
   let content: React.ReactNode;
   if (path === "generator")
@@ -79,7 +85,7 @@ export default async function Page({
         <div className="help-contact">
           <div>
             <h3>Belum tahu mau pilih yang mana?</h3>
-            <p>Kenali dua kreasi kami dan temukan hadiah yang pas.</p>
+            <p>Kenali kreasi kami dan temukan hadiah yang pas.</p>
           </div>
           <Link className="text-link" href="/bantuan">
             Bantu aku pilih <ArrowUpRight size={16} />
@@ -87,15 +93,15 @@ export default async function Page({
         </div>
       </>
     );
-  else if (path.startsWith("generator/"))
+  else if (editor)
     content = (
       <>
         <div className="breadcrumb">
           <Link href="/generator">Semua kreasi</Link>
           <span>/</span>
-          {path.endsWith("puzzle-keycap") ? "Puzzle Keycap" : "Fidget Clicker"}
+          {editor.title}
         </div>
-        <EditorPreview puzzle={path.endsWith("puzzle-keycap")} />
+        <EditorPreview studio={editor.studio} />
       </>
     );
   else if (path === "dashboard") content = <Dashboard />;

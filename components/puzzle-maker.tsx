@@ -18,6 +18,7 @@ function Section({number,title,children}:{number:string;title:string;children:Re
 const defaultView:ViewSettings={mode:"together",angle:"perspective",separation:18,slice:50,switch:false,grid:true};
 const puzzleSizes = [[30,"Kecil"],[35,"Sedang"],[40,"Besar"]] as const;
 const casingStyles = [["smooth","Smooth"],["bubbly","Bubbly"]] as const;
+const casingLabels = {smooth:"Halus",bubbly:"Membulat"};
 export function PuzzleMaker(){
   const {status,options,mappings}=useCatalog("PUZZLE_KEYCAP");
   const rules=options?.keycapRules;
@@ -59,7 +60,7 @@ export function PuzzleMaker(){
         if(cancelled)return;
         worker=new Worker("/fidget-runtime/worker.mjs",{type:"module"});
         worker.onmessage=({data})=>{if(cancelled)return;if(data.error)setError({key,message:data.error});else{setResult({key,model:data.model});setError(null);}worker?.terminate();};
-        worker.onerror=()=>{if(!cancelled)setError({key,message:"Preview gagal dimuat. Coba kembali."});worker?.terminate();};
+        worker.onerror=()=>{if(!cancelled)setError({key,message:"Pratinjau gagal dimuat. Coba lagi."});worker?.terminate();};
         worker.postMessage({rasters,settings});
       }catch(e){if(!cancelled)setError({key,message:(e as Error).message});}
     },220);
@@ -99,30 +100,30 @@ export function PuzzleMaker(){
     downloadBlob(JSON.stringify({version:1,type:"puzzle",word,font,size,bodyStyles,colors,spec},null,2),"giftery-puzzle.json","application/json");
   }
   return <div className={styles.maker}>
-    <section className={styles.workspace} aria-label="Preview Puzzle Keycap">
-      <div className={styles.viewHeader}><span><i/>PUZZLE KEYCAP <span className={styles.small}>/ LIVE 3D</span></span><div className={styles.tools}><button aria-label="Perkecil" onClick={()=>scene.current?.zoom(1.18)}><Minus size={16}/></button><button aria-label="Perbesar" onClick={()=>scene.current?.zoom(.85)}><Plus size={16}/></button><button aria-label="Reset kamera" onClick={()=>scene.current?.reset()}><RotateCcw size={16}/></button></div></div>
+    <section className={styles.workspace} aria-label="Pratinjau Puzzle Keycap">
+      <div className={styles.viewHeader}><span><i/>PUZZLE KEYCAP <span className={styles.small}>/ PRATINJAU 3D</span></span><div className={styles.tools}><button aria-label="Perkecil" onClick={()=>scene.current?.zoom(1.18)}><Minus size={16}/></button><button aria-label="Perbesar" onClick={()=>scene.current?.zoom(.85)}><Plus size={16}/></button><button aria-label="Atur ulang kamera" onClick={()=>scene.current?.reset()}><RotateCcw size={16}/></button></div></div>
       <div className={styles.canvas}>
         <FidgetScene ref={scene} model={word?model:null} colors={colors} view={view} onPick={pick}/>
         <div className={styles.viewTabs}>{([['together','Dirakit'],['apart','Terpisah']] as const).map(([mode,label])=><button key={mode} aria-pressed={view.mode===mode} onClick={()=>setView(v=>({...v,mode}))}>{label}</button>)}</div>
         {(!ready||issue)&&<div className={styles.status} role={issue?"alert":"status"}>{issue||(!word?"Ketik nama untuk mulai.":<><LoaderCircle size={16} className={styles.spin}/>Membentuk tombol…</>)}</div>}
-        <div className={styles.canvasFooter}><span>Geser untuk memutar · Scroll untuk zoom</span><span>{ready&&model?`Rakitan ${model.width.toFixed(1)} × ${model.depth.toFixed(1)} × ${(model.fit.capBottom+model.fit.plateThickness).toFixed(1)} mm`:"Satuan milimeter"}</span></div>
+        <div className={styles.canvasFooter}><span>Geser untuk memutar · Gulir untuk memperbesar</span><span>{ready&&model?`Rakitan ${model.width.toFixed(1)} × ${model.depth.toFixed(1)} × ${(model.fit.capBottom+model.fit.plateThickness).toFixed(1)} mm`:"Satuan milimeter"}</span></div>
       </div>
-      <div className={styles.workspaceFoot}><span>{word.length} tombol · {word.length} switch MX</span><span>Bambu Lab A1 · 256 × 256 mm</span></div>
+      <div className={styles.workspaceFoot}><span>{word.length} tombol · {word.length} sakelar MX</span><span>Bambu Lab A1 · 256 × 256 mm</span></div>
     </section>
     <aside className={styles.panel}>
-      <header className={styles.intro}><p>PUZZLE MAKER</p><h1>Puzzle Keycap</h1><span>Rangkai namamu, pilih warna favoritmu.</span></header>
+      <header className={styles.intro}><p>STUDIO PUZZLE KEYCAP</p><h1>Puzzle Keycap</h1><span>Rangkai namamu, pilih warna favoritmu.</span></header>
       <CatalogStatus status={status}/>
-      <Section number="01" title="Nama & font">
+      <Section number="01" title="Nama & jenis huruf">
         <label className={styles.textLabel}>Nama atau inisial <span>{name.length}/{maxLength}</span><input aria-label="Nama puzzle" aria-invalid={!word} aria-describedby="puzzle-text-hint" value={name} placeholder="GIFT" onChange={e=>{setWord(e.target.value.toUpperCase());setSelected(0);}}/></label>
         <p id="puzzle-text-hint" className={word?styles.hint:styles.warning}>Masukkan 1–{maxLength} huruf A–Z atau angka 0–9, satu tombol per karakter.</p>
         <div className={styles.fontGrid}>{fontChoices.map(f=><button key={f} aria-pressed={font===f} onClick={()=>setFont(f)} style={{fontFamily:`"${f}"`}}><strong>Aa</strong><span>{f.replace("Giftery ","")}</span></button>)}</div>
       </Section>
-      <Section number="02" title="Ukuran & casing">
+      <Section number="02" title="Ukuran & bentuk tombol">
         <div className={styles.tabs}>{sizeChoices.map(([value,label])=><button key={value} aria-pressed={size===value} onClick={()=>setSize(value)}>{label}</button>)}</div>
-        <div className={styles.tabs}>{Array.from(word).map((letter,i)=><button key={i} aria-label={`Casing tombol ${i+1}: ${letter}`} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{letter}<small> {i+1}</small></button>)}</div>
+        <div className={styles.tabs}>{Array.from(word).map((letter,i)=><button key={i} aria-label={`Bentuk tombol ${i+1}: ${letter}`} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{letter}<small> {i+1}</small></button>)}</div>
         <div className={styles.tabs}>{casingStyles.map(choice=>{
-          const [value,label]=choice,available=styleChoices.includes(choice),active=bodyStyle===value;
-          return (available||active)&&<button key={value} aria-pressed={active} disabled={!available} onClick={()=>setBodyStyles(previous=>Array.from({length:8},(_,i)=>i===selected?value:previous[i]))}>{label}{!available&&" (di luar katalog)"}</button>;
+          const [value]=choice,available=styleChoices.includes(choice),active=bodyStyle===value;
+          return (available||active)&&<button key={value} aria-pressed={active} disabled={!available} onClick={()=>setBodyStyles(previous=>Array.from({length:8},(_,i)=>i===selected?value:previous[i]))}>{casingLabels[value]}{!available&&" (di luar katalog)"}</button>;
         })}</div>
       </Section>
       <Section number="03" title="Warna tombol">
@@ -130,20 +131,20 @@ export function PuzzleMaker(){
         {word&&<div className={styles.colors}>{colorInput(`key-${selected}-cap`,`Latar tombol ${selected+1}`)}{colorInput(`key-${selected}-art-0`,`Huruf tombol ${selected+1}`)}{colorInput("housing","Dasar bersama")}</div>}
         <button className={styles.linkButton} onClick={()=>setColors({})}>Kembalikan warna pastel</button>
       </Section>
-      <Section number="04" title="Preview">
+      <Section number="04" title="Pratinjau">
         <div className={styles.tabs}>{([['perspective','Perspektif'],['top','Atas'],['bottom','Bawah']] as const).map(([angle,label])=><button key={angle} aria-pressed={view.angle===angle} onClick={()=>setView(v=>({...v,angle}))}>{label}</button>)}</div>
-        <label className={styles.toggle}><input role="switch" type="checkbox" checked={view.switch} onChange={e=>setView(v=>({...v,switch:e.target.checked}))}/><span>Tampilkan referensi switch MX</span><small>{view.switch?"Aktif":"Nonaktif"}</small></label>
-        <p className={styles.hint}>Pilih Terpisah untuk memeriksa switch.</p>
-        <label className={styles.toggle}><input role="switch" type="checkbox" checked={view.grid} onChange={e=>setView(v=>({...v,grid:e.target.checked}))}/><span>Tampilkan grid</span><small>{view.grid?"Aktif":"Nonaktif"}</small></label>
+        <label className={styles.toggle}><input role="switch" type="checkbox" checked={view.switch} onChange={e=>setView(v=>({...v,switch:e.target.checked}))}/><span>Tampilkan referensi sakelar MX</span><small>{view.switch?"Aktif":"Nonaktif"}</small></label>
+        <p className={styles.hint}>Pilih Terpisah untuk memeriksa sakelar.</p>
+        <label className={styles.toggle}><input role="switch" type="checkbox" checked={view.grid} onChange={e=>setView(v=>({...v,grid:e.target.checked}))}/><span>Tampilkan kisi</span><small>{view.grid?"Aktif":"Nonaktif"}</small></label>
       </Section>
       <Section number="05" title="Simpan & unduh">
         {availableMappings ? <CatalogMappings mappings={availableMappings}/> : <p className={styles.label}>Harga demo <span>{rupiah(word.length*12000)}</span></p>}
-        {model&&!fits&&<p role="alert" className={styles.warning}>Rangkaian melebihi plate A1. Pilih ukuran lebih kecil atau kurangi huruf.</p>}
+        {ready&&!fits&&<p role="alert" className={styles.warning}>Rangkaian melebihi pelat A1. Pilih ukuran lebih kecil atau kurangi huruf.</p>}
         <button className={styles.primary} disabled={!ready||!fits||exporting} onClick={()=>void exportFile("3mf")}>{exporting?"Menyiapkan…":"Unduh 3MF berwarna"}</button>
-        <div className={styles.exportRow}><button disabled={!ready||!fits||exporting} onClick={()=>void exportFile("stl")}>STL (.zip)</button><button disabled={!ready} onClick={async()=>{const blob=await scene.current?.png();if(blob)downloadBlob(blob,"giftery-puzzle.png","image/png");}}>Preview PNG</button></div>
+        <div className={styles.exportRow}><button disabled={!ready||!fits||exporting} onClick={()=>void exportFile("stl")}>STL (.zip)</button><button disabled={!ready} onClick={async()=>{const blob=await scene.current?.png();if(blob)downloadBlob(blob,"giftery-puzzle.png","image/png");}}>Pratinjau PNG</button></div>
         <button className={styles.linkButton} disabled={!ready} onClick={saveDesign}>Simpan desain (.json)</button>
         <button className={styles.linkButton} disabled={status==="loading"} onClick={()=>designInput.current?.click()}>Muat desain (.json)</button>
-        <p className={styles.hint}>Cap terpisah, satu casing bersama. Uji cetak untuk memastikan kecocokan switch.</p>
+        <p className={styles.hint}>Tutup tombol terpisah, satu dasar bersama. Uji cetak untuk memastikan kecocokan sakelar.</p>
       </Section>
       {notice&&<p role="status" className={styles.warning}>{notice}</p>}
       <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setBodyStyles([]);setWord("GIFT");setFont(fonts[0]);setSize(30);setColors({});setSelected(0);setView(defaultView);setNotice("");}}>Reset desain</button></div>

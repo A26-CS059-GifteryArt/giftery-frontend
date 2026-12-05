@@ -11,7 +11,7 @@ export function ColorPicker({label,value,onChange,active=false,palette}:{label:s
   const swatches=palette?.filter(({hex})=>/^#[0-9a-f]{6}$/i.test(hex)).map(({hex,name})=>[hex.toLowerCase(),name])??filamentColors;
   return <details className={styles.palettePicker} open={active}><summary><i style={{background:value}}/>{label}<span>{value.toUpperCase()}</span></summary>
     <div className={styles.filaments}>{swatches.map(([color,name])=><button key={name} type="button" aria-label={`${label}: ${name}`} aria-pressed={value.toLowerCase()===color} onClick={()=>onChange(color)}><i style={{background:color}}/><span>{name}</span></button>)}</div>
-    <button type="button" className={styles.linkButton} aria-expanded={custom} onClick={()=>setCustom(!custom)}>Warna custom {custom?"−":"+"}</button>
-    {custom&&<label className={styles.customColor}>Pilih warna sendiri<input type="color" aria-label={`${label}: warna custom`} value={value} onChange={e=>onChange(e.target.value)}/></label>}
+    <button type="button" className={styles.linkButton} aria-expanded={custom} onClick={()=>setCustom(!custom)}>Warna khusus {custom?"−":"+"}</button>
+    {custom&&<label className={styles.customColor}>Pilih warna sendiri<input type="color" aria-label={`${label}: warna khusus`} value={value} onChange={e=>onChange(e.target.value)}/></label>}
   </details>;
 }
