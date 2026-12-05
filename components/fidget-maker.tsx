@@ -98,10 +98,11 @@ export function FidgetMaker() {
     }catch{setNotice("Font tidak bisa dibaca. Gunakan file TTF, OTF, WOFF, atau WOFF2 yang valid hingga 2 MB.");}
   }
   function changeColor(id:string,value:string) {
-    const before=colors[id]||model?.parts.find(p=>p.id===id)?.color;
     setColors(previous=>{
-      const next={...previous};
-      for(const p of model?.parts||[])if(p.id===id || (id.startsWith("art-")&&(p.id.startsWith("art-")||(settings.source==="image"&&p.id==="cap"))&&(previous[p.id]||p.color)===before))next[p.id]=value;
+      const next={...previous,[id]:value};
+      if(settings.source==="text"||!id.startsWith("art-"))return next;
+      const before=previous[id]||model?.parts.find(p=>p.id===id)?.color;
+      for(const p of model?.parts||[])if((p.id.startsWith("art-")||p.id==="cap")&&(previous[p.id]||p.color)===before)next[p.id]=value;
       return next;
     });
   }
