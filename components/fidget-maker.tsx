@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDownToLine, Check, ChevronDown, ImagePlus, LoaderCircle, Minus, Plus, RotateCcw, Type, Upload } from "lucide-react";
-import { downloadBlob, fonts, rasterize, readArtwork } from "@/lib/fidget/artwork";
+import { downloadBlob, fonts, maxArtworkBytes, rasterize, readArtwork } from "@/lib/fidget/artwork";
 import { initialSettings, type Model, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
 import { layoutOnA1 } from "@/public/fidget-runtime/plate.mjs";
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
 import { ColorPicker } from "./fidget/color-picker";
+import { CatalogMappings, CatalogStatus, useCatalog } from "./fidget/catalog";
 import Image from "next/image";
 import styles from "./fidget/maker.module.css";
 
@@ -19,7 +20,7 @@ function Step({number,title,children}: {number:string;title:string;children:Reac
   return <details className={styles.step}><summary><span>{number}</span><h2>{title}</h2><ChevronDown size={16}/></summary><div className={styles.stepContent}>{children}</div></details>;
 }
 function Range({label,value,min,max,step=1,unit="",onChange}: {label:string;value:number;min:number;max:number;step?:number;unit?:string;onChange:(n:number)=>void}) {
-  return <label className={styles.range}><span>{label}<output>{value.toLocaleString("id-ID",{maximumFractionDigits:step<.1?2:1})}{unit && ` ${unit}`}</output></span><input aria-label={label} type="range" value={value} min={min} max={max} step={step} onChange={e=>onChange(Number(e.target.value))} style={{"--progress":`${(value-min)/(max-min)*100}%`} as CSSProperties}/></label>;
+  return <label className={styles.range}><span>{label}<output>{value.toLocaleString("id-ID",{maximumFractionDigits:step<.1?2:1})}{unit && ` ${unit}`}</output></span><input aria-label={label} type="range" value={value} min={min} max={max} step={step} disabled={min===max} onChange={e=>onChange(Number(e.target.value))} style={{"--progress":`${min===max?100:(value-min)/(max-min)*100}%`} as CSSProperties}/></label>;
 }
 function Toggle({label,checked,onChange}: {label:string;checked:boolean;onChange:(b:boolean)=>void}) {
   return <label className={styles.toggle}><input role="switch" type="checkbox" checked={checked} onChange={e=>onChange(e.target.checked)}/><span>{label}</span><small>{checked?"Aktif":"Nonaktif"}</small></label>;
@@ -34,7 +35,25 @@ function loadSettings(value: unknown): Settings {
 }
 
 export function FidgetMaker() {
-  const [settings,setSettings]=useState<Settings>(initialSettings);
+  const {status,options,mappings}=useCatalog("CLICKER_3D");
+  const rules=options?.clickerRules;
+  const [draft,setSettings]=useState<Settings>(initialSettings);
+  const shapeChoices=useMemo(()=>{
+    const supported=shapes.filter(shape=>rules?.baseShapes.includes(shape.label));
+    return supported.length?supported:shapes;
+  },[rules]);
+  const hang=useMemo(()=>{
+    const min=Math.max(3,rules?.hangTabDiameterMm.min??3);
+    const max=Math.min(8,rules?.hangTabDiameterMm.max??8);
+    return min>max?{min:3,max:8,default:4}:{min,max,default:Math.max(min,Math.min(max,rules?.hangTabDiameterMm.default??4))};
+  },[rules]);
+  const settings=useMemo(()=>({
+    ...draft,
+    shape:shapeChoices.some(shape=>shape.id===draft.shape)?draft.shape:shapeChoices[0].id,
+    hole:Math.max(hang.min,Math.min(hang.max,draft.hole)),
+  }),[draft,shapeChoices,hang]);
+  const uploadLimit=rules&&rules.maxUploadBytes>0?Math.min(maxArtworkBytes,rules.maxUploadBytes):maxArtworkBytes;
+  const uploadLimitLabel=(uploadLimit/1024/1024).toLocaleString("id-ID",{maximumFractionDigits:2});
   const [colors,setColors]=useState<Record<string,string>>({});
   const [result,setResult]=useState<{model:Model;key:string}|null>(null);
   const [issue,setIssue]=useState<{key:string;message:string}|null>(null);
@@ -82,7 +101,7 @@ export function FidgetMaker() {
   useEffect(()=>()=>exportWorker.current?.terminate(),[]);
   async function imageFile(file?:File) {
     if(!file)return;
-    try {const image=await readArtwork(file);setColors({});setSettings(s=>({...s,source:"image",image,imageName:file.name}));setNotice("");}
+    try {const image=await readArtwork(file,uploadLimit);setColors({});setSettings(s=>({...s,source:"image",image,imageName:file.name}));setNotice("");}
     catch(e){setNotice((e as Error).message);}
   }
   async function installFont(name:string,data:string) {
@@ -131,7 +150,7 @@ export function FidgetMaker() {
     }catch(e){setNotice((e as Error).message||"File desain tidak valid.");}
   }
   const artworkParts=empty?[]:model?.parts.filter(p=>p.id.startsWith("art-"))||[];
-  const colorControl=(id:string,label:string,color:string)=><div key={id} ref={el=>{colorInputs.current[id]=el;}}><ColorPicker label={label} value={colors[id]||color} active={selected===id} onChange={value=>changeColor(id,value)}/></div>;
+  const colorControl=(id:string,label:string,color:string)=><div key={id} ref={el=>{colorInputs.current[id]=el;}}><ColorPicker label={label} palette={options?.filamentColors} value={colors[id]||color} active={selected===id} onChange={value=>changeColor(id,value)}/></div>;
 
   return <div className={styles.maker}>
     <section className={styles.workspace} aria-label="Preview clicker">
@@ -146,6 +165,7 @@ export function FidgetMaker() {
     </section>
     <aside className={styles.panel}>
       <header className={styles.intro}><p>CLICKER MAKER</p><h1>Fidget Clicker</h1><span>Kreasikan kata atau gambar kamu.</span></header>
+      <CatalogStatus status={status}/>
       <Step number="01" title="Artwork">
         <div className={styles.tabs}><button aria-pressed={settings.source==="text"} onClick={()=>{set("source","text");setColors({});}}><Type size={16}/>Teks</button><button aria-pressed={settings.source==="image"} onClick={()=>{set("source","image");setColors({});}}><ImagePlus size={16}/>Gambar</button></div>
         {settings.source==="text"?<>
@@ -156,7 +176,7 @@ export function FidgetMaker() {
           <button className={styles.linkButton} onClick={()=>fontInput.current?.click()}><Upload size={14}/>Impor font sendiri <span>TTF / OTF / WOFF</span></button>
         </>:<>
           <button className={styles.upload} onClick={()=>upload.current?.click()} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void imageFile(e.dataTransfer.files[0]);}}>
-            {settings.image?<Image src={settings.image} alt="Artwork yang diunggah" width={120} height={90} unoptimized/>:<ImagePlus size={28}/>}<strong>{settings.imageName||"Pilih atau tarik gambar ke sini"}</strong><span>PNG, JPG, WEBP, SVG · maks. 5 MB</span>
+            {settings.image?<Image src={settings.image} alt="Artwork yang diunggah" width={120} height={90} unoptimized/>:<ImagePlus size={28}/>}<strong>{settings.imageName||"Pilih atau tarik gambar ke sini"}</strong><span>PNG, JPG, WEBP, SVG · maks. {uploadLimitLabel} MB</span>
           </button>
           <Toggle label="Hapus latar putih" checked={settings.strip} onChange={v=>set("strip",v)}/>
           <p className={styles.hint}>Warna utama gambar mengisi keycap.</p>
@@ -169,13 +189,13 @@ export function FidgetMaker() {
         <div className={styles.colors}>{colorControl("cap","Keycap",model?.parts.find(p=>p.id==="cap")?.color||"#f4e7ce")}{colorControl("housing","Housing","#263147")}</div>
       </Step>
       <Step number="03" title="Outline & Size">
-        <div className={styles.shapes}>{shapes.map(shape=><button key={shape.id} aria-pressed={settings.shape===shape.id} onClick={()=>set("shape",shape.id)}><span>{shape.symbol}</span>{shape.label}</button>)}</div>
+        <div className={styles.shapes}>{shapeChoices.map(shape=><button key={shape.id} aria-pressed={settings.shape===shape.id} onClick={()=>set("shape",shape.id)}><span>{shape.symbol}</span>{shape.label}</button>)}</div>
         <div className={styles.tabs}>{([[48,"Kecil"],[64,"Sedang"],[81,"Besar"]] as const).map(([size,label])=><button key={size} aria-pressed={settings.size===size} onClick={()=>setSettings(s=>({...s,size,border:5,shellBorder:5,relief:.8}))}>{label}</button>)}</div>
         <p className={styles.hint}>Bingkai min. 5 mm. Ukuran akhir terlihat di preview.</p>
       </Step>
       <Step number="04" title="Hang Tab">
-        <Toggle label="Tambahkan hang tab" checked={settings.hang} onChange={v=>set("hang",v)}/>
-        {settings.hang&&<><Range label="Diameter lubang gantungan" value={settings.hole} min={3} max={8} step={.2} unit="mm" onChange={v=>set("hole",v)}/><Range label="Posisi gantungan" value={settings.hangAngle} min={0} max={360} step={5} unit="°" onChange={v=>set("hangAngle",v)}/></>}
+        <Toggle label="Tambahkan hang tab" checked={settings.hang} onChange={v=>setSettings(s=>({...s,hang:v,hole:v&&s.hole===initialSettings.hole?hang.default:s.hole}))}/>
+        {settings.hang&&<><Range label="Diameter lubang gantungan" value={settings.hole} min={hang.min} max={hang.max} step={.2} unit="mm" onChange={v=>set("hole",v)}/><Range label="Posisi gantungan" value={settings.hangAngle} min={0} max={360} step={5} unit="°" onChange={v=>set("hangAngle",v)}/></>}
 
       </Step>
       <Step number="05" title="Preview">
@@ -188,6 +208,7 @@ export function FidgetMaker() {
         <Toggle label="Tampilkan grid" checked={view.grid} onChange={v=>setPreview("grid",v)}/>
       </Step>
       <Step number="06" title="Export">
+        {mappings && <CatalogMappings mappings={mappings}/>}
         {ready&&!fitsPlate&&<p className={styles.warning} role="alert">Cap dan casing tidak muat bersama pada satu plate A1. Pilih ukuran lebih kecil atau unduh STL untuk beberapa plate.</p>}
         {model?.warnings.map(w=><p key={w} className={styles.warning}>{w}</p>)}
         <button className={styles.primary} disabled={!ready||!fitsPlate||exporting} onClick={()=>void exportFile("3mf")}>{exporting?<LoaderCircle size={17} className={styles.spin}/>:<ArrowDownToLine size={17}/>}Unduh 3MF berwarna</button>

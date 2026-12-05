@@ -78,24 +78,26 @@ npm ci
 npm run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000). Baseline ini menggunakan data demo dan editor yang berjalan di browser; backend, autentikasi, checkout, dan penyimpanan belum terhubung.
+Buka [http://localhost:3000](http://localhost:3000). Editor berjalan di browser dan tetap bisa dipakai dengan data demo tanpa backend. Integrasi saat ini mencakup katalog; checkout dan penyimpanan belum terhubung.
 
 ```sh
 npm run lint
 npm run build
-node --test tests/fidget-geometry.test.mjs
+node --test tests/*.test.mjs
 ```
 
 ---
 
 ## Variabel Lingkungan (`.env.local`)
 
-Variabel berikut direncanakan untuk integrasi MVP; baseline tidak memerlukannya.
+Salin `.env.example` ke `.env.local` bila ingin menghubungkan katalog. Mulai ulang server pengembangan (atau build ulang aplikasi) setelah mengubah URL. Backend perlu mengizinkan origin frontend melalui CORS.
 
 | Variabel | Wajib | Keterangan |
 | :--- | :--- | :--- |
-| `NEXT_PUBLIC_API_BASE_URL` | Ya | Base URL backend Express (mis. `http://localhost:4000/api/v1` atau URL produksi) |
-| `NEXT_PUBLIC_APP_URL` | Tidak | URL kanonik frontend untuk salin tautan `/desain/[code]` |
+| `NEXT_PUBLIC_API_BASE_URL` | Tidak | Base URL backend Express termasuk `/api/v1` (mis. `http://localhost:4000/api/v1`). Jika kosong atau API tidak dapat diakses, studio menggunakan data demo. |
+| `NEXT_PUBLIC_APP_URL` | Tidak | Direncanakan untuk URL kanonik saat menyalin tautan `/desain/[code]`. |
+
+Untuk mencoba katalog tanpa backend, jalankan `node tests/fixtures/catalog-api.mjs` dan gunakan `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:4000/api/v1`.
 
 ---
 

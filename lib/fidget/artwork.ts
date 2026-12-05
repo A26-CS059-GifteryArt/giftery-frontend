@@ -48,8 +48,10 @@ export async function rasterize(settings: Settings): Promise<Raster> {
   return { width: pixels.width, height: pixels.height, data: pixels.data };
 }
 
-export async function readArtwork(file: File): Promise<string> {
-  if (!/\.(png|jpe?g|webp|svg)$/i.test(file.name) || file.size > 5 * 1024 * 1024) throw new Error("Gunakan PNG, JPG, WEBP, atau SVG hingga 5 MB.");
+export const maxArtworkBytes = 5 * 1024 * 1024;
+export async function readArtwork(file: File, maxBytes = maxArtworkBytes): Promise<string> {
+  const maxMb = (maxBytes / 1024 / 1024).toLocaleString("id-ID", { maximumFractionDigits: 2 });
+  if (!/\.(png|jpe?g|webp|svg)$/i.test(file.name) || file.size > maxBytes) throw new Error(`Gunakan PNG, JPG, WEBP, atau SVG hingga ${maxMb} MB.`);
   if (/\.svg$/i.test(file.name)) {
     const svg = new DOMParser().parseFromString(await file.text(), "image/svg+xml");
     if (svg.querySelector("parsererror") || svg.documentElement.localName !== "svg") throw new Error("File SVG tidak valid.");

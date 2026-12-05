@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Minus, Plus, RotateCcw, LoaderCircle } from "lucide-react";
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
 import { downloadBlob, fonts, rasterize } from "@/lib/fidget/artwork";
 import { initialSettings, type Model, type ViewSettings } from "@/lib/fidget/types";
 import { rupiah } from "@/lib/demo";
 import { ColorPicker } from "./fidget/color-picker";
+import { CatalogMappings, CatalogStatus, useCatalog } from "./fidget/catalog";
 import styles from "./fidget/maker.module.css";
 
 function Section({number,title,children}:{number:string;title:string;children:ReactNode}) {
@@ -14,11 +15,29 @@ function Section({number,title,children}:{number:string;title:string;children:Re
 }
 const defaultView:ViewSettings={mode:"together",angle:"perspective",separation:18,slice:50,switch:false,grid:true};
 const puzzleSizes = [[30,"Kecil"],[35,"Sedang"],[40,"Besar"]] as const;
+const casingStyles = [["smooth","Smooth"],["bubbly","Bubbly"]] as const;
 export function PuzzleMaker(){
-  const [word,setWord]=useState("GIFT"),[font,setFont]=useState(fonts[0]),[size,setSize]=useState(30);
-  const [bodyStyles,setBodyStyles]=useState<("smooth"|"bubbly")[]>(Array(8).fill("smooth"));
+  const {status,options,mappings}=useCatalog("PUZZLE_KEYCAP");
+  const rules=options?.keycapRules;
+  const [name,setWord]=useState("GIFT"),[chosenFont,setFont]=useState(fonts[0]),[chosenSize,setSize]=useState(30);
+  const [chosenStyles,setBodyStyles]=useState<("smooth"|"bubbly")[]>(Array(8).fill("smooth"));
+  const maxLength=Math.min(8,Math.max(1,rules?.maxLength??8));
+  const word=name.slice(0,maxLength);
+  const supportedFonts=fonts.filter(font=>rules?.supportedFonts.includes(font.replace("Giftery ","")));
+  const fontChoices=supportedFonts.length?supportedFonts:fonts;
+  const supportedSizes=puzzleSizes.filter(([,label])=>rules?.sizes.includes(label));
+  const sizeChoices=supportedSizes.length?supportedSizes:puzzleSizes;
+  const styleChoices=useMemo(()=>{
+    const supported=casingStyles.filter(([,label])=>rules?.casingStyles.includes(label));
+    return supported.length?supported:casingStyles;
+  },[rules]);
+  const font=fontChoices.includes(chosenFont)?chosenFont:fontChoices[0];
+  const size=sizeChoices.some(([value])=>value===chosenSize)?chosenSize:sizeChoices[0][0];
+  const bodyStyles=useMemo(()=>chosenStyles.map(style=>styleChoices.some(([value])=>value===style)?style:styleChoices[0][0]),[chosenStyles,styleChoices]);
+  const availableMappings=mappings?.filter(mapping=>mapping.variantKey===`KEYCAP_${word.length}`);
   const [colorTarget,setColorTarget]=useState("key-0-cap");
-  const [colors,setColors]=useState<Record<string,string>>({}),[selected,setSelected]=useState(0);
+  const [colors,setColors]=useState<Record<string,string>>({}),[selectedIndex,setSelected]=useState(0);
+  const selected=Math.min(selectedIndex,Math.max(0,word.length-1));
   const bodyStyle=bodyStyles[selected]||"smooth";
   const [view,setView]=useState(defaultView),[result,setResult]=useState<{key:string;model:Model}|null>(null);
   const [error,setError]=useState<{key:string;message:string}|null>(null),[notice,setNotice]=useState("");
@@ -62,7 +81,7 @@ export function PuzzleMaker(){
     try{
       if(file.size>100000)throw new Error();
       const d=JSON.parse(await file.text());
-      if(d.version!==1||d.type!=="puzzle"||typeof d.word!=="string"||!/^[A-Z0-9]{1,8}$/.test(d.word)||!fonts.includes(d.font)||!puzzleSizes.some(([value])=>value===d.size))throw new Error();
+      if(d.version!==1||d.type!=="puzzle"||typeof d.word!=="string"||!/^[A-Z0-9]{1,8}$/.test(d.word)||d.word.length>maxLength||!fontChoices.includes(d.font)||!sizeChoices.some(([value])=>value===d.size))throw new Error();
       if(d.bodyStyle!==undefined&&!["smooth","bubbly"].includes(d.bodyStyle))throw new Error();
       const palette:Record<string,string>={};
       for(const [id,color] of Object.entries(d.colors||{}))if(/^(housing|key-[0-7]-(cap|art-0))$/.test(id)&&typeof color==="string"&&/^#[a-f0-9]{6}$/i.test(color))palette[id]=color;
@@ -70,7 +89,7 @@ export function PuzzleMaker(){
       setBodyStyles(Array.from({length:8},(_,i)=>d.bodyStyles?.[i]||d.bodyStyle||"smooth"));setWord(d.word);setFont(d.font);setSize(d.size);setColors(palette);setSelected(0);setNotice("Desain berhasil dimuat.");
     }catch{setNotice("File desain puzzle tidak valid.");}
   }
-  const colorInput=(id:string,label:string)=><ColorPicker label={label} active={id===colorTarget} value={colors[id]||model?.parts.find(p=>p.id===id)?.color||"#ffffff"} onChange={value=>setColors(c=>({...c,[id]:value}))}/>;
+  const colorInput=(id:string,label:string)=><ColorPicker label={label} palette={options?.filamentColors} active={id===colorTarget} value={colors[id]||model?.parts.find(p=>p.id===id)?.color||"#ffffff"} onChange={value=>setColors(c=>({...c,[id]:value}))}/>;
   return <div className={styles.maker}>
     <section className={styles.workspace} aria-label="Preview Puzzle Keycap">
       <div className={styles.viewHeader}><span><i/>PUZZLE KEYCAP <span className={styles.small}>/ LIVE 3D</span></span><div className={styles.tools}><button aria-label="Perkecil" onClick={()=>scene.current?.zoom(1.18)}><Minus size={16}/></button><button aria-label="Perbesar" onClick={()=>scene.current?.zoom(.85)}><Plus size={16}/></button><button aria-label="Reset kamera" onClick={()=>scene.current?.reset()}><RotateCcw size={16}/></button></div></div>
@@ -84,15 +103,16 @@ export function PuzzleMaker(){
     </section>
     <aside className={styles.panel}>
       <header className={styles.intro}><p>PUZZLE MAKER</p><h1>Puzzle Keycap</h1><span>Rangkai namamu, pilih warna favoritmu.</span></header>
+      <CatalogStatus status={status}/>
       <Section number="01" title="Nama & font">
-        <label className={styles.textLabel}>Nama atau inisial <span>{word.length}/8</span><input aria-label="Nama puzzle" maxLength={8} value={word} placeholder="GIFT" onChange={e=>{setWord(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8));setSelected(0);}}/></label>
-        <p className={styles.hint}>1–8 huruf atau angka, satu tombol per karakter.</p>
-        <div className={styles.fontGrid}>{fonts.map(f=><button key={f} aria-pressed={font===f} onClick={()=>setFont(f)} style={{fontFamily:`"${f}"`}}><strong>Aa</strong><span>{f.replace("Giftery ","")}</span></button>)}</div>
+        <label className={styles.textLabel}>Nama atau inisial <span>{word.length}/{maxLength}</span><input aria-label="Nama puzzle" maxLength={maxLength} value={word} placeholder="GIFT" onChange={e=>{setWord(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,maxLength));setSelected(0);}}/></label>
+        <p className={styles.hint}>Maksimal {maxLength} huruf atau angka, satu tombol per karakter.</p>
+        <div className={styles.fontGrid}>{fontChoices.map(f=><button key={f} aria-pressed={font===f} onClick={()=>setFont(f)} style={{fontFamily:`"${f}"`}}><strong>Aa</strong><span>{f.replace("Giftery ","")}</span></button>)}</div>
       </Section>
       <Section number="02" title="Ukuran & casing">
-        <div className={styles.tabs}>{puzzleSizes.map(([value,label])=><button key={value} aria-pressed={size===value} onClick={()=>setSize(value)}>{label}</button>)}</div>
+        <div className={styles.tabs}>{sizeChoices.map(([value,label])=><button key={value} aria-pressed={size===value} onClick={()=>setSize(value)}>{label}</button>)}</div>
         <div className={styles.tabs}>{Array.from(word).map((letter,i)=><button key={i} aria-label={`Casing tombol ${i+1}: ${letter}`} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{letter}<small> {i+1}</small></button>)}</div>
-        <div className={styles.tabs}>{([['smooth','Smooth'],['bubbly','Bubbly']] as const).map(([value,label])=><button key={value} aria-pressed={bodyStyle===value} onClick={()=>setBodyStyles(previous=>previous.map((style,i)=>i===selected?value:style))}>{label}</button>)}</div>
+        <div className={styles.tabs}>{styleChoices.map(([value,label])=><button key={value} aria-pressed={bodyStyle===value} onClick={()=>setBodyStyles(previous=>previous.map((style,i)=>i===selected?value:style))}>{label}</button>)}</div>
       </Section>
       <Section number="03" title="Warna tombol">
         <div ref={colorSection} className={styles.shapes}>{Array.from(word).map((letter,i)=><button key={i} aria-pressed={selected===i} onClick={()=>{setSelected(i);setColorTarget(`key-${i}-cap`);}}><span>{letter}</span>Tombol {i+1}</button>)}</div>
@@ -106,7 +126,7 @@ export function PuzzleMaker(){
         <label className={styles.toggle}><input role="switch" type="checkbox" checked={view.grid} onChange={e=>setView(v=>({...v,grid:e.target.checked}))}/><span>Tampilkan grid</span><small>{view.grid?"Aktif":"Nonaktif"}</small></label>
       </Section>
       <Section number="05" title="Simpan & unduh">
-        <p className={styles.label}>Harga demo <span>{rupiah(word.length*12000)}</span></p>
+        {availableMappings ? <CatalogMappings mappings={availableMappings}/> : <p className={styles.label}>Harga demo <span>{rupiah(word.length*12000)}</span></p>}
         {model&&!fits&&<p role="alert" className={styles.warning}>Rangkaian melebihi plate A1. Pilih ukuran lebih kecil atau kurangi huruf.</p>}
         <button className={styles.primary} disabled={!ready||!fits||exporting} onClick={()=>void exportFile("3mf")}>{exporting?"Menyiapkan…":"Unduh 3MF berwarna"}</button>
         <div className={styles.exportRow}><button disabled={!ready||!fits||exporting} onClick={()=>void exportFile("stl")}>STL (.zip)</button><button disabled={!ready} onClick={async()=>{const blob=await scene.current?.png();if(blob)downloadBlob(blob,"giftery-puzzle.png","image/png");}}>Preview PNG</button></div>
