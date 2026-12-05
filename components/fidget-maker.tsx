@@ -16,6 +16,7 @@ const shapes: {id:ShapeKind;label:string;symbol:string}[] = [
   {id:"hexagon",label:"Six-side",symbol:"⬡"},{id:"heart",label:"Heart",symbol:"♡"},{id:"pill",label:"Pill",symbol:"⬭"},
 ];
 const defaultView: ViewSettings={mode:"together",angle:"perspective",separation:18,slice:50,switch:false,grid:true};
+const initialDraft={...initialSettings,hole:null};
 function Step({number,title,children}: {number:string;title:string;children:ReactNode}) {
   return <details className={styles.step}><summary><span>{number}</span><h2>{title}</h2><ChevronDown size={16}/></summary><div className={styles.stepContent}>{children}</div></details>;
 }
@@ -37,7 +38,7 @@ function loadSettings(value: unknown): Settings {
 export function FidgetMaker() {
   const {status,options,mappings}=useCatalog("CLICKER_3D");
   const rules=options?.clickerRules;
-  const [draft,setSettings]=useState<Settings>(initialSettings);
+  const [draft,setSettings]=useState<Omit<Settings,"hole">&{hole:number|null}>(initialDraft);
   const shapeChoices=useMemo(()=>{
     const supported=shapes.filter(shape=>rules?.baseShapes.includes(shape.label));
     return supported.length?supported:shapes;
@@ -50,7 +51,7 @@ export function FidgetMaker() {
   const settings=useMemo(()=>({
     ...draft,
     shape:shapeChoices.some(shape=>shape.id===draft.shape)?draft.shape:shapeChoices[0].id,
-    hole:Math.max(hang.min,Math.min(hang.max,draft.hole)),
+    hole:Math.max(hang.min,Math.min(hang.max,draft.hole??hang.default)),
   }),[draft,shapeChoices,hang]);
   const uploadLimit=rules&&rules.maxUploadBytes>0?Math.min(maxArtworkBytes,rules.maxUploadBytes):maxArtworkBytes;
   const uploadLimitLabel=(uploadLimit/1024/1024).toLocaleString("id-ID",{maximumFractionDigits:2});
@@ -194,7 +195,7 @@ export function FidgetMaker() {
         <p className={styles.hint}>Bingkai min. 5 mm. Ukuran akhir terlihat di preview.</p>
       </Step>
       <Step number="04" title="Hang Tab">
-        <Toggle label="Tambahkan hang tab" checked={settings.hang} onChange={v=>setSettings(s=>({...s,hang:v,hole:v&&s.hole===initialSettings.hole?hang.default:s.hole}))}/>
+        <Toggle label="Tambahkan hang tab" checked={settings.hang} onChange={v=>set("hang",v)}/>
         {settings.hang&&<><Range label="Diameter lubang gantungan" value={settings.hole} min={hang.min} max={hang.max} step={.2} unit="mm" onChange={v=>set("hole",v)}/><Range label="Posisi gantungan" value={settings.hangAngle} min={0} max={360} step={5} unit="°" onChange={v=>set("hangAngle",v)}/></>}
 
       </Step>
@@ -218,7 +219,7 @@ export function FidgetMaker() {
         <div className={styles.saveRow}><button onClick={()=>downloadBlob(JSON.stringify({version:1,settings,colors,fontAsset:fontAsset?.name===settings.font?fontAsset:null},null,2),"giftery-clicker.json","application/json")}>Simpan desain</button><button onClick={()=>designInput.current?.click()}>Muat desain</button></div>
       </Step>
       {notice&&<div className={styles.notice} role="status">{notice}<button aria-label="Tutup pesan" onClick={()=>setNotice("")}>×</button></div>}
-      <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setSettings(initialSettings);setColors({});setView(defaultView);setIssue(null);setNotice("");scene.current?.reset();}}>Reset desain</button></div>
+      <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setSettings(initialDraft);setColors({});setView(defaultView);setIssue(null);setNotice("");scene.current?.reset();}}>Reset desain</button></div>
     </aside>
     <input ref={upload} type="file" accept=".png,.jpg,.jpeg,.webp,.svg" hidden onChange={e=>{void imageFile(e.target.files?.[0]);e.target.value="";}}/>
     <input ref={fontInput} type="file" accept=".ttf,.otf,.woff,.woff2" hidden onChange={e=>{void importFont(e.target.files?.[0]);e.target.value="";}}/>
