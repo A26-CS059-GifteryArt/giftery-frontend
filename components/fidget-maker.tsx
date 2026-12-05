@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDownToLine, Check, ChevronDown, ImagePlus, LoaderCircle, Minus, Plus, RotateCcw, Type, Upload } from "lucide-react";
 import { downloadBlob, fonts, rasterize, readArtwork } from "@/lib/fidget/artwork";
 import { initialSettings, type Model, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
+import { layoutOnA1 } from "@/public/fidget-runtime/plate.mjs";
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
 import { ColorPicker } from "./fidget/color-picker";
 import Image from "next/image";
@@ -52,6 +53,7 @@ export function FidgetMaker() {
   const empty=settings.source==="text"?!settings.text.trim():!settings.image;
   const busy=result?.key!==key && !error && !empty;
   const ready=!!model && result?.key===key && !error && !empty;
+  const fitsPlate=useMemo(()=>model!==null&&layoutOnA1([model.cap,model.housing])!==null,[model]);
   const set=<K extends keyof Settings>(field:K,value:Settings[K])=>setSettings(previous=>({...previous,[field]:value}));
   const setPreview=<K extends keyof ViewSettings>(field:K,value:ViewSettings[K])=>setView(previous=>({...previous,[field]:value}));
 
@@ -105,7 +107,7 @@ export function FidgetMaker() {
   }
   function pickColor(id:string) {setSelected(id);const input=colorInputs.current[id];const details=input?.closest("details");if(details)details.open=true;input?.scrollIntoView({behavior:"smooth",block:"nearest"});}
   async function exportFile(format:"stl"|"3mf") {
-    if(!ready||!model||exporting)return;
+    if(!ready||!model||exporting||(format==="3mf"&&!fitsPlate))return;
     setExporting(true);setNotice("");
     const worker=new Worker("/fidget-runtime/worker.mjs",{type:"module"});exportWorker.current=worker;
     worker.onmessage=({data})=>{if(data.error)setNotice(data.error);else{downloadBlob(data.file,`giftery-clicker.${format==="stl"?"zip":"3mf"}`,format==="stl"?"application/zip":"model/3mf");setNotice("File siap. Unduhan sudah dimulai.");}setExporting(false);worker.terminate();exportWorker.current=null;};
@@ -185,9 +187,9 @@ export function FidgetMaker() {
         <Toggle label="Tampilkan grid" checked={view.grid} onChange={v=>setPreview("grid",v)}/>
       </Step>
       <Step number="06" title="Export">
-        {model&&(model.width>256||model.depth>256)&&<p className={styles.warning} role="alert">Model melebihi plate A1. Pilih ukuran lebih kecil atau sederhanakan artwork.</p>}
+        {ready&&!fitsPlate&&<p className={styles.warning} role="alert">Cap dan casing tidak muat bersama pada satu plate A1. Pilih ukuran lebih kecil atau unduh STL untuk beberapa plate.</p>}
         {model?.warnings.map(w=><p key={w} className={styles.warning}>{w}</p>)}
-        <button className={styles.primary} disabled={!ready||exporting} onClick={()=>void exportFile("3mf")}>{exporting?<LoaderCircle size={17} className={styles.spin}/>:<ArrowDownToLine size={17}/>}Unduh 3MF berwarna</button>
+        <button className={styles.primary} disabled={!ready||!fitsPlate||exporting} onClick={()=>void exportFile("3mf")}>{exporting?<LoaderCircle size={17} className={styles.spin}/>:<ArrowDownToLine size={17}/>}Unduh 3MF berwarna</button>
         <div className={styles.exportRow}><button disabled={!ready||exporting} onClick={()=>void exportFile("stl")}><ArrowDownToLine size={15}/>STL (.zip)</button><button disabled={!ready} onClick={()=>void savePNG()}><ArrowDownToLine size={15}/>Preview PNG</button></div>
         <p className={styles.hint}>3MF berwarna · STL cap & casing terpisah. Switch tidak ikut diekspor.</p>
         <p className={styles.hint}>Uji cetak untuk memastikan kecocokan switch.</p>

@@ -150,6 +150,19 @@ test('STL ZIP contains unioned printable parts; 3MF stores artwork geometry, col
 });
 test('empty artwork is rejected',async()=>assert.rejects(()=>buildModel(raster(()=>[0,0,0,0]),settings),/Artwork kosong/));
 
+test('clicker exports front-to-back when the parts are too wide side by side',async()=>{
+  const m=await buildModel(word,{...settings,source:'text',size:120});
+  const [cap,housing]=assertPlateLayout(exportModel(m,{},'3mf'),[m.cap,m.housing]);
+  assert(cap.max[1]<housing.min[1]);
+});
+
+test('clicker rejects a two-part 3MF that cannot fit but can still export individual STLs',async()=>{
+  const m=await buildModel(wordRaster('H'),{...settings,source:'text',shape:'square',size:120});
+  assert(m.width<=256&&m.depth<=256,'assembled size alone does not detect this');
+  assert.throws(()=>exportModel(m,{},'3mf'),/melebihi satu plate A1/);
+  assert.equal(Object.keys(unzipSync(exportModel(m,{},'stl'))).filter(name=>name.endsWith('.stl')).length,2);
+});
+
 test('all eight Small puzzle caps fit beside the shared casing in 3MF',async()=>{
   const {buildPuzzle}=await import('../public/fidget-runtime/puzzle.mjs');
   const m=await buildPuzzle(Array.from({length:8},()=>wordRaster('H')),{...settings,source:'text',size:30});

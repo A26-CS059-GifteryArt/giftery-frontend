@@ -20,7 +20,6 @@ export function stl(mesh) {
   return new Uint8Array(out);
 }
 const xml = (s) => String(s).replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
-const minZ = (mesh) => { let min = Infinity; for(let i=2;i<mesh.positions.length;i+=3) min=Math.min(min,mesh.positions[i]); return min; };
 export function exportModel(model, colors, format) {
   validateModel(model);
   if (format === 'stl' && model.modules) return zipSync({
@@ -42,12 +41,12 @@ export function exportModel(model, colors, format) {
   const capID=model.parts.length+2;
   const caps=groups.map((group,index)=>`<object id="${capID+index}" type="model" name="Cap ${index+1}"><components>${model.parts.map((p,i)=>group.partIds.includes(p.id)?`<component objectid="${i+2}"/>`:'').join('')}</components></object>`).join('');
   const housingID=model.parts.findIndex(p=>p.group==='housing')+2;
-  let build;
-  if(model.modules){
-    const offsets=layoutOnA1([model.housing,...groups.map(g=>g.cap)]);
-    if(!offsets)throw new Error('Bagian cetak melebihi satu plate A1. Gunakan ukuran lebih kecil atau unduh STL untuk beberapa plate.');
-    build=[housingID,...groups.map((_,i)=>capID+i)].map((id,i)=>`<item objectid="${id}" transform="1 0 0 0 1 0 0 0 1 ${offsets[i].join(' ')}"/>`).join('');
-  }else build=`<item objectid="${capID}" transform="1 0 0 0 1 0 0 0 1 0 0 ${-minZ(model.cap)}"/><item objectid="${housingID}" transform="1 0 0 0 1 0 0 0 1 ${model.width+8} 0 ${-minZ(model.housing)}"/>`;
+  const items=groups.map((g,i)=>({id:capID+i,mesh:g.cap}));
+  const housing={id:housingID,mesh:model.housing};
+  if(model.modules)items.unshift(housing);else items.push(housing);
+  const offsets=layoutOnA1(items.map(item=>item.mesh));
+  if(!offsets)throw new Error('Bagian cetak melebihi satu plate A1. Gunakan ukuran lebih kecil atau unduh STL untuk beberapa plate.');
+  const build=items.map(({id},i)=>`<item objectid="${id}" transform="1 0 0 0 1 0 0 0 1 ${offsets[i].join(' ')}"/>`).join('');
   const content = `<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">GifteryArt ${model.modules?'Puzzle Keycap':'Fidget Clicker'}</metadata><resources><basematerials id="1">${materials}</basematerials>${objects}${caps}</resources><build>${build}</build></model>`;
   return zipSync({
     '[Content_Types].xml': strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'),
