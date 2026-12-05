@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Minus, Plus, RotateCcw, LoaderCircle } from "lucide-react";
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
 import { downloadBlob, fonts, rasterize } from "@/lib/fidget/artwork";
+import { resolvePuzzleCasings } from "@/lib/fidget/catalog-geometry.mjs";
 import { initialSettings, type Model, type ViewSettings } from "@/lib/fidget/types";
 import { rupiah } from "@/lib/demo";
 import { ColorPicker } from "./fidget/color-picker";
@@ -20,7 +21,7 @@ export function PuzzleMaker(){
   const {status,options,mappings}=useCatalog("PUZZLE_KEYCAP");
   const rules=options?.keycapRules;
   const [name,setWord]=useState("GIFT"),[chosenFont,setFont]=useState(fonts[0]),[chosenSize,setSize]=useState(30);
-  const [chosenStyles,setBodyStyles]=useState<("smooth"|"bubbly")[]>(Array(8).fill("smooth"));
+  const [chosenStyles,setBodyStyles]=useState<("smooth"|"bubbly"|undefined)[]>([]);
   const maxLength=Math.min(8,Math.max(1,rules?.maxLength??8));
   const word=name.slice(0,maxLength);
   const supportedFonts=fonts.filter(font=>rules?.supportedFonts.includes(font.replace("Giftery ","")));
@@ -33,7 +34,7 @@ export function PuzzleMaker(){
   },[rules]);
   const font=fontChoices.includes(chosenFont)?chosenFont:fontChoices[0];
   const size=sizeChoices.some(([value])=>value===chosenSize)?chosenSize:sizeChoices[0][0];
-  const bodyStyles=useMemo(()=>chosenStyles.map(style=>styleChoices.some(([value])=>value===style)?style:styleChoices[0][0]),[chosenStyles,styleChoices]);
+  const bodyStyles=useMemo(()=>resolvePuzzleCasings(chosenStyles,styleChoices[0][0]),[chosenStyles,styleChoices]);
   const availableMappings=mappings?.filter(mapping=>mapping.variantKey===`KEYCAP_${word.length}`);
   const [colorTarget,setColorTarget]=useState("key-0-cap");
   const [colors,setColors]=useState<Record<string,string>>({}),[selectedIndex,setSelected]=useState(0);
@@ -77,7 +78,7 @@ export function PuzzleMaker(){
     worker.onerror=()=>{setNotice("Ekspor gagal. Coba lagi.");setExporting(false);worker.terminate();};worker.postMessage({export:format,model,colors});
   }
   async function loadDesign(file?:File){
-    if(!file)return;
+    if(!file||status==="loading")return;
     try{
       if(file.size>100000)throw new Error();
       const d=JSON.parse(await file.text());
@@ -112,7 +113,10 @@ export function PuzzleMaker(){
       <Section number="02" title="Ukuran & casing">
         <div className={styles.tabs}>{sizeChoices.map(([value,label])=><button key={value} aria-pressed={size===value} onClick={()=>setSize(value)}>{label}</button>)}</div>
         <div className={styles.tabs}>{Array.from(word).map((letter,i)=><button key={i} aria-label={`Casing tombol ${i+1}: ${letter}`} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{letter}<small> {i+1}</small></button>)}</div>
-        <div className={styles.tabs}>{styleChoices.map(([value,label])=><button key={value} aria-pressed={bodyStyle===value} onClick={()=>setBodyStyles(previous=>previous.map((style,i)=>i===selected?value:style))}>{label}</button>)}</div>
+        <div className={styles.tabs}>{casingStyles.map(choice=>{
+          const [value,label]=choice,available=styleChoices.includes(choice),active=bodyStyle===value;
+          return (available||active)&&<button key={value} aria-pressed={active} disabled={!available} onClick={()=>setBodyStyles(previous=>Array.from({length:8},(_,i)=>i===selected?value:previous[i]))}>{label}{!available&&" (di luar katalog)"}</button>;
+        })}</div>
       </Section>
       <Section number="03" title="Warna tombol">
         <div ref={colorSection} className={styles.shapes}>{Array.from(word).map((letter,i)=><button key={i} aria-pressed={selected===i} onClick={()=>{setSelected(i);setColorTarget(`key-${i}-cap`);}}><span>{letter}</span>Tombol {i+1}</button>)}</div>
@@ -131,11 +135,11 @@ export function PuzzleMaker(){
         <button className={styles.primary} disabled={!ready||!fits||exporting} onClick={()=>void exportFile("3mf")}>{exporting?"Menyiapkan…":"Unduh 3MF berwarna"}</button>
         <div className={styles.exportRow}><button disabled={!ready||!fits||exporting} onClick={()=>void exportFile("stl")}>STL (.zip)</button><button disabled={!ready} onClick={async()=>{const blob=await scene.current?.png();if(blob)downloadBlob(blob,"giftery-puzzle.png","image/png");}}>Preview PNG</button></div>
         <button className={styles.linkButton} disabled={!ready} onClick={()=>downloadBlob(JSON.stringify({version:1,type:"puzzle",word,font,size,bodyStyles,colors},null,2),"giftery-puzzle.json","application/json")}>Simpan desain (.json)</button>
-        <button className={styles.linkButton} onClick={()=>designInput.current?.click()}>Muat desain (.json)</button>
+        <button className={styles.linkButton} disabled={status==="loading"} onClick={()=>designInput.current?.click()}>Muat desain (.json)</button>
         <p className={styles.hint}>Cap terpisah, satu casing bersama. Uji cetak untuk memastikan kecocokan switch.</p>
       </Section>
       {notice&&<p role="status" className={styles.warning}>{notice}</p>}
-      <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setBodyStyles(Array(8).fill("smooth"));setWord("GIFT");setFont(fonts[0]);setSize(30);setColors({});setSelected(0);setView(defaultView);setNotice("");}}>Reset desain</button></div>
+      <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setBodyStyles([]);setWord("GIFT");setFont(fonts[0]);setSize(30);setColors({});setSelected(0);setView(defaultView);setNotice("");}}>Reset desain</button></div>
     </aside>
     <input ref={designInput} type="file" accept=".json" hidden onChange={e=>{void loadDesign(e.target.files?.[0]);e.target.value="";}}/>
   </div>;

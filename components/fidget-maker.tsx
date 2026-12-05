@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDownToLine, Check, ChevronDown, ImagePlus, LoaderCircle, Minus, Plus, RotateCcw, Type, Upload } from "lucide-react";
 import { downloadBlob, fonts, maxArtworkBytes, rasterize, readArtwork } from "@/lib/fidget/artwork";
+import { resolveClickerGeometry } from "@/lib/fidget/catalog-geometry.mjs";
 import { initialSettings, type Model, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
 import { layoutOnA1 } from "@/public/fidget-runtime/plate.mjs";
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
@@ -16,7 +17,7 @@ const shapes: {id:ShapeKind;label:string;symbol:string}[] = [
   {id:"hexagon",label:"Six-side",symbol:"⬡"},{id:"heart",label:"Heart",symbol:"♡"},{id:"pill",label:"Pill",symbol:"⬭"},
 ];
 const defaultView: ViewSettings={mode:"together",angle:"perspective",separation:18,slice:50,switch:false,grid:true};
-const initialDraft={...initialSettings,hole:null};
+const initialDraft={...initialSettings,shape:null,hole:null};
 function Step({number,title,children}: {number:string;title:string;children:ReactNode}) {
   return <details className={styles.step}><summary><span>{number}</span><h2>{title}</h2><ChevronDown size={16}/></summary><div className={styles.stepContent}>{children}</div></details>;
 }
@@ -38,7 +39,7 @@ function loadSettings(value: unknown): Settings {
 export function FidgetMaker() {
   const {status,options,mappings}=useCatalog("CLICKER_3D");
   const rules=options?.clickerRules;
-  const [draft,setSettings]=useState<Omit<Settings,"hole">&{hole:number|null}>(initialDraft);
+  const [draft,setSettings]=useState<Omit<Settings,"shape"|"hole">&{shape:ShapeKind|null;hole:number|null}>(initialDraft);
   const shapeChoices=useMemo(()=>{
     const supported=shapes.filter(shape=>rules?.baseShapes.includes(shape.label));
     return supported.length?supported:shapes;
@@ -50,9 +51,9 @@ export function FidgetMaker() {
   },[rules]);
   const settings=useMemo(()=>({
     ...draft,
-    shape:shapeChoices.some(shape=>shape.id===draft.shape)?draft.shape:shapeChoices[0].id,
-    hole:Math.max(hang.min,Math.min(hang.max,draft.hole??hang.default)),
+    ...resolveClickerGeometry(draft,shapeChoices[0].id,hang.default),
   }),[draft,shapeChoices,hang]);
+  const legacyHole=settings.hole<hang.min||settings.hole>hang.max;
   const uploadLimit=rules&&rules.maxUploadBytes>0?Math.min(maxArtworkBytes,rules.maxUploadBytes):maxArtworkBytes;
   const uploadLimitLabel=(uploadLimit/1024/1024).toLocaleString("id-ID",{maximumFractionDigits:2});
   const [colors,setColors]=useState<Record<string,string>>({});
@@ -190,13 +191,20 @@ export function FidgetMaker() {
         <div className={styles.colors}>{colorControl("cap","Keycap",model?.parts.find(p=>p.id==="cap")?.color||"#f4e7ce")}{colorControl("housing","Housing","#263147")}</div>
       </Step>
       <Step number="03" title="Outline & Size">
-        <div className={styles.shapes}>{shapeChoices.map(shape=><button key={shape.id} aria-pressed={settings.shape===shape.id} onClick={()=>set("shape",shape.id)}><span>{shape.symbol}</span>{shape.label}</button>)}</div>
+        <div className={styles.shapes}>{shapes.map(shape=>{
+          const available=shapeChoices.includes(shape),selected=settings.shape===shape.id;
+          return (available||selected)&&<button key={shape.id} aria-pressed={selected} disabled={!available} onClick={()=>set("shape",shape.id)}><span>{shape.symbol}</span>{shape.label}{!available&&" (di luar katalog)"}</button>;
+        })}</div>
         <div className={styles.tabs}>{([[48,"Kecil"],[64,"Sedang"],[81,"Besar"]] as const).map(([size,label])=><button key={size} aria-pressed={settings.size===size} onClick={()=>setSettings(s=>({...s,size,border:5,shellBorder:5,relief:.8}))}>{label}</button>)}</div>
         <p className={styles.hint}>Bingkai min. 5 mm. Ukuran akhir terlihat di preview.</p>
       </Step>
       <Step number="04" title="Hang Tab">
         <Toggle label="Tambahkan hang tab" checked={settings.hang} onChange={v=>set("hang",v)}/>
-        {settings.hang&&<><Range label="Diameter lubang gantungan" value={settings.hole} min={hang.min} max={hang.max} step={.2} unit="mm" onChange={v=>set("hole",v)}/><Range label="Posisi gantungan" value={settings.hangAngle} min={0} max={360} step={5} unit="°" onChange={v=>set("hangAngle",v)}/></>}
+        {settings.hang&&<>
+          <Range label="Diameter lubang gantungan" value={settings.hole} min={Math.min(hang.min,settings.hole)} max={Math.max(hang.max,settings.hole)} step={.2} unit="mm" onChange={v=>set("hole",Math.max(hang.min,Math.min(hang.max,v)))}/>
+          {legacyHole&&<p className={styles.hint}>Diameter tersimpan di luar katalog. Jika diubah, diameter mengikuti batas katalog ({hang.min}–{hang.max} mm).</p>}
+          <Range label="Posisi gantungan" value={settings.hangAngle} min={0} max={360} step={5} unit="°" onChange={v=>set("hangAngle",v)}/>
+        </>}
 
       </Step>
       <Step number="05" title="Preview">
