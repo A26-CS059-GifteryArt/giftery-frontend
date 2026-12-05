@@ -1,4 +1,5 @@
 import { validateMesh, validateModel } from './mesh-quality.mjs';
+import { layoutOnA1 } from './plate.mjs';
 import { zipSync, strToU8 } from './zip.js';
 
 export function stl(mesh) {
@@ -43,16 +44,9 @@ export function exportModel(model, colors, format) {
   const housingID=model.parts.findIndex(p=>p.group==='housing')+2;
   let build;
   if(model.modules){
-    let x=4,y=4,rowHeight=0;
-    build=[{id:housingID,mesh:model.housing},...groups.map((g,i)=>({id:capID+i,mesh:g.cap}))].map(({id,mesh})=>{
-      const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
-      for(let i=0;i<mesh.positions.length;i++) {const axis=i%3;min[axis]=Math.min(min[axis],mesh.positions[i]);max[axis]=Math.max(max[axis],mesh.positions[i]);}
-      const w=max[0]-min[0],h=max[1]-min[1];
-      if(x+w>252){x=4;y+=rowHeight+4;rowHeight=0;}
-      if(y+h>252||w>248)throw new Error('Bagian cetak melebihi satu plate A1. Gunakan ukuran lebih kecil atau unduh STL untuk beberapa plate.');
-      const item=`<item objectid="${id}" transform="1 0 0 0 1 0 0 0 1 ${x-min[0]} ${y-min[1]} ${-min[2]}"/>`;
-      x+=w+4;rowHeight=Math.max(rowHeight,h);return item;
-    }).join('');
+    const offsets=layoutOnA1([model.housing,...groups.map(g=>g.cap)]);
+    if(!offsets)throw new Error('Bagian cetak melebihi satu plate A1. Gunakan ukuran lebih kecil atau unduh STL untuk beberapa plate.');
+    build=[housingID,...groups.map((_,i)=>capID+i)].map((id,i)=>`<item objectid="${id}" transform="1 0 0 0 1 0 0 0 1 ${offsets[i].join(' ')}"/>`).join('');
   }else build=`<item objectid="${capID}" transform="1 0 0 0 1 0 0 0 1 0 0 ${-minZ(model.cap)}"/><item objectid="${housingID}" transform="1 0 0 0 1 0 0 0 1 ${model.width+8} 0 ${-minZ(model.housing)}"/>`;
   const content = `<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">GifteryArt ${model.modules?'Puzzle Keycap':'Fidget Clicker'}</metadata><resources><basematerials id="1">${materials}</basematerials>${objects}${caps}</resources><build>${build}</build></model>`;
   return zipSync({

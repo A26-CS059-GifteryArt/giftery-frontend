@@ -42,6 +42,22 @@ function bounds(mesh) {
   for(let i=0;i<mesh.positions.length;i+=3)for(let j=0;j<3;j++){min[j]=Math.min(min[j],mesh.positions[i+j]);max[j]=Math.max(max[j],mesh.positions[i+j]);}
   return {min,max};
 }
+function assertPlateLayout(file,meshes) {
+  const xml=strFromU8(unzipSync(file)['3D/3dmodel.model']);
+  const items=[...xml.matchAll(/<item .*?transform="([^"]+)"/g)];
+  assert.equal(items.length,meshes.length);
+  const footprints=items.map((item,i)=>{
+    const offset=item[1].split(' ').slice(-3).map(Number), b=bounds(meshes[i]);
+    const min=b.min.map((v,axis)=>v+offset[axis]),max=b.max.map((v,axis)=>v+offset[axis]);
+    assert(min[0]>=4&&min[1]>=4&&max[0]<=252&&max[1]<=252,'each part fits on the A1');
+    assert(Math.abs(min[2])<1e-6,'each part sits on the build surface');
+    return {min,max};
+  });
+  footprints.forEach((a,i)=>footprints.slice(i+1).forEach(b=>{
+    assert([0,1].some(axis=>a.max[axis]<=b.min[axis]||b.max[axis]<=a.min[axis]),'print footprints do not overlap');
+  }));
+  return footprints;
+}
 const glyphs={
   P:['11110','10001','11110','10000','10000','10000','10000'],R:['11110','10001','11110','10100','10010','10001','10001'],
   I:['11111','00100','00100','00100','00100','00100','11111'],N:['10001','11001','10101','10011','10001','10001','10001'],
@@ -133,6 +149,12 @@ test('STL ZIP contains unioned printable parts; 3MF stores artwork geometry, col
   assert(xml.includes('displaycolor="#ff5500FF"'));assert.equal((xml.match(/<item /g)||[]).length,2);assert.equal((xml.match(/<mesh>/g)||[]).length,m.parts.length);assert(xml.includes('<components>'));assert(files['_rels/.rels']);
 });
 test('empty artwork is rejected',async()=>assert.rejects(()=>buildModel(raster(()=>[0,0,0,0]),settings),/Artwork kosong/));
+
+test('all eight Small puzzle caps fit beside the shared casing in 3MF',async()=>{
+  const {buildPuzzle}=await import('../public/fidget-runtime/puzzle.mjs');
+  const m=await buildPuzzle(Array.from({length:8},()=>wordRaster('H')),{...settings,source:'text',size:30});
+  assertPlateLayout(exportModel(m,{},'3mf'),[m.housing,...m.modules.map(module=>module.cap)]);
+});
 
 test('puzzle presets keep 1–8 separate caps aligned to switches on a connected A1-sized base',async()=>{
   const {buildPuzzle}=await import('../public/fidget-runtime/puzzle.mjs');
