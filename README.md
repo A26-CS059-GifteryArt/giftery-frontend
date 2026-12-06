@@ -10,6 +10,7 @@ Aplikasi web antarmuka pelanggan, studio konfigurasi 3D/UV interaktif, dan Dashb
 - [Rencana Struktur Direktori](#rencana-struktur-direktori)
 - [Menjalankan di Lokal](#menjalankan-di-lokal)
 - [Variabel Lingkungan (`.env.local`)](#variabel-lingkungan-envlocal)
+- [CI/CD (GitHub Actions)](#cicd-github-actions)
 - [Dokumen Terkait](#dokumen-terkait)
 
 ---
@@ -121,6 +122,16 @@ Salin `.env.example` ke `.env.local` bila ingin menghubungkan katalog. Mulai ula
 | `NEXT_PUBLIC_APP_URL` | Tidak | Direncanakan untuk URL kanonik saat menyalin tautan `/desain/[code]`. |
 
 Untuk mencoba katalog tanpa backend, jalankan `node tests/fixtures/catalog-api.mjs` dan gunakan `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:4000/api/v1`.
+
+---
+
+## CI/CD (GitHub Actions)
+
+Alur integrasi berkelanjutan didefinisikan pada [.github/workflows/ci.yml](./.github/workflows/ci.yml) menggunakan **Node.js 22**:
+
+- **Trigger**: berjalan otomatis pada setiap **Pull Request** ke `main`, **push** ke `main`, atau manual melalui `workflow_dispatch`.
+- **Job `check`**: menjalankan `npm ci`, `npm run lint`, `npx next typegen && npx tsc --noEmit`, `node --test tests/*.test.mjs`, dan `npm run build`.
+- **Pembagian dengan Vercel**: pemeriksaan `lint`, `typecheck`, dan uji regresi geometri/katalog disaring terlebih dahulu di GitHub Actions, sehingga Vercel fokus pada proses build dan deploy.
 
 ---
 
