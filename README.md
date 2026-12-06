@@ -2,6 +2,18 @@
 
 Aplikasi web antarmuka pelanggan, studio konfigurasi 3D/UV interaktif, dan Dashboard Admin/Operator produksi untuk UMKM **Giftery Art** (Capstone Project Asah 2026 — Tim `A26-CS059`).
 
+---
+
+## Daftar Isi
+
+- [Stack Teknologi](#stack-teknologi)
+- [Rencana Struktur Direktori](#rencana-struktur-direktori)
+- [Menjalankan di Lokal](#menjalankan-di-lokal)
+- [Variabel Lingkungan (`.env.local`)](#variabel-lingkungan-envlocal)
+- [Dokumen Terkait](#dokumen-terkait)
+
+---
+
 ## Stack Teknologi
 
 | Bagian | Teknologi |
@@ -51,21 +63,50 @@ frontend/
 
 ---
 
-## Menjalankan Baseline
+## Menjalankan di Lokal
 
-Gunakan Node.js 20.9 atau lebih baru:
+### Prasyarat
 
-```sh
+- **Node.js** `>= 20.9`
+
+### 1. Instal dependensi
+
+```bash
 npm ci
+```
+
+### 2. Konfigurasi variabel lingkungan (opsional)
+
+```bash
+cp .env.example .env.local
+```
+
+Atur `NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1` di `.env.local` untuk terhubung ke backend lokal (pastikan backend mengizinkan `http://localhost:3000` pada `CORS_ORIGIN`). Mulai ulang server development atau build ulang aplikasi setelah mengubah variabel lingkungan.
+
+- Jika `NEXT_PUBLIC_API_BASE_URL` dikosongkan atau backend tidak terjangkau, studio tetap berjalan secara mandiri di browser menggunakan data demo.
+- Untuk menguji integrasi katalog tanpa menjalankan backend penuh, jalankan server fixture tiruan lalu arahkan `.env.local` ke alamat tersebut:
+
+```bash
+node tests/fixtures/catalog-api.mjs
+```
+
+Lalu atur `NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:4000/api/v1`.
+
+### 3. Jalankan server development
+
+```bash
 npm run dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000). Editor berjalan di browser dan tetap bisa dipakai dengan data demo tanpa backend. Integrasi saat ini mencakup katalog; checkout dan penyimpanan belum terhubung.
+Buka [http://localhost:3000](http://localhost:3000) di browser Anda.
 
-```sh
-npm run lint
-npm run build
-node --test tests/*.test.mjs
+### 4. Skrip yang tersedia
+
+```bash
+npm run lint                   # Jalankan ESLint
+npm run build                  # Build untuk produksi
+npm start                      # Jalankan server produksi
+node --test tests/*.test.mjs   # Jalankan uji regresi geometri & katalog
 ```
 
 ---
