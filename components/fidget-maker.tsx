@@ -5,6 +5,7 @@ import { ArrowDownToLine, Check, ChevronDown, ImagePlus, LoaderCircle, Minus, Pl
 import { downloadBlob, fonts, maxArtworkBytes, rasterize, readArtwork } from "@/lib/fidget/artwork";
 import { resolveClickerGeometry } from "@/lib/fidget/catalog-geometry.mjs";
 import { clickerColorCount } from "@/lib/fidget/clicker-colors.mjs";
+import { clickerApprovalSpec } from "@/lib/fidget/approval-spec.mjs";
 import { initialSettings, type Model, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
 import { layoutOnA1 } from "@/public/fidget-runtime/plate.mjs";
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
@@ -13,7 +14,6 @@ import { CatalogMappings, CatalogStatus, useCatalog } from "./fidget/catalog";
 import { ArtworkAnalysisStatus, useArtworkAnalysis } from "./fidget/artwork-analysis";
 import { UvStudio } from "./fidget/uv-studio";
 import { ApproveDesign } from "./fidget/approve-design";
-import type { DesignSpec } from "@/lib/api/types";
 import Image from "next/image";
 import styles from "./fidget/maker.module.css";
 
@@ -172,18 +172,10 @@ export function FidgetMaker() {
     setUv(true);
   }
   if(uv)return <UvStudio category="CLICKER_2D_UV" artwork={uvArtwork} setArtwork={setUvArtwork} analysis={analysis} onBack={()=>setUv(false)}/>;
-  const spec:DesignSpec|null=canExport&&fitsPlate&&model&&(!settings.hang||!legacyHole)?{
-    category:"CLICKER_3D",
-    baseShape:shapes.find(shape=>shape.id===settings.shape)!.catalog,
-    sizeMm:settings.size,
-    hangTab:{enabled:settings.hang,diameterMm:settings.hole,angleDeg:settings.hangAngle},
-    source:settings.source,
-    ...(imageMode?{uploadToken:analysis.status==="ready"?analysis.data.uploadToken:undefined}:{
-      text:settings.text,fontName:settings.font.replace(/^Giftery /,""),split:settings.split,
-    }),
-    partColors:Object.fromEntries(model.parts.map(part=>[part.id,colors[part.id]??part.color])),
-    detectedColorCount:analysis.status==="ready"?analysis.data.detectedColorCount:printColors,
-  }:null;
+  const spec=canExport&&fitsPlate&&model&&(!settings.hang||!legacyHole)?clickerApprovalSpec(
+    settings,shapes.find(shape=>shape.id===settings.shape)!.catalog,model,colors,
+    analysis.status==="ready"?analysis.data.uploadToken:undefined,
+  ):null;
 
   return <div className={styles.maker}>
     <section className={styles.workspace} aria-label="Pratinjau Clicker 3D">

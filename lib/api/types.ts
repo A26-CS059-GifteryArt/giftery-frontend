@@ -25,17 +25,18 @@ export type KeycapDraftResult = {
   message?: string;
 };
 export type UvRegistration = ReturnType<typeof import("../fidget/uv-registration.mjs").uvRegistration>;
+type ArtworkDesignBase = { baseShape: string; baseColorHex: string; removeWhiteBg: boolean };
 export type DesignSpec =
   | (PuzzleSpec & { aiDraftLogId?: string })
-  | { category: "CLICKER_3D"; baseShape: string; sizeMm: number; hangTab: { enabled: boolean; diameterMm: number; angleDeg: number };
-      source: "text" | "image"; text?: string; fontName?: string; split?: boolean; partColors: Record<string, string>;
-      uploadToken?: string; detectedColorCount: number }
-  | { category: "CLICKER_2D_UV" | "KEYCHAIN_UV"; baseColorHex: string; uvRegistration: UvRegistration; uploadToken: string };
+  | (ArtworkDesignBase & { category: "CLICKER_3D"; hangTab: boolean; holeDiameterMm?: number; switchCount: number;
+      artworkColors: string[]; text?: string; uploadToken?: string;
+      configuration: { source: "text" | "image"; sizeMm: number; hangAngleDeg: number; fontName?: string; split?: boolean; partColors: Record<string, string> } })
+  | (ArtworkDesignBase & { category: "CLICKER_2D_UV" | "KEYCHAIN_UV"; uvRegistration: UvRegistration; uploadToken: string });
 export type DesignValidation = {
   valid: boolean;
   resolvedCategory: Category;
   matchedVariant: Omit<ShopeeMapping, "id" | "category">;
-  filamentSummary: { extruderSlot: number; hex: string; name: string }[];
+  filamentSummary: { extruderSlot: number | null; hex: string; name: string }[];
 };
 export type ApprovedDesign = {
   designCode: string;

@@ -85,13 +85,19 @@ export function catalogServer() {
           { field: "letters.0.bodyColorHex", message: "Periksa warna latar tombol pertama." },
         ]);
       }
-      if (spec.category === "CLICKER_3D" && spec.detectedColorCount > 4) return fail(422, "COLOR_LIMIT_EXCEEDED_USE_2D", "Gunakan Clicker 2D (UV).", [
-        { field: "category", recommendedCategory: "CLICKER_2D_UV", detectedColorCount: spec.detectedColorCount },
-      ]);
+      if (spec.category === "CLICKER_3D") {
+        if (!spec.baseShape || !spec.baseColorHex || (!spec.uploadToken && (!spec.text || !spec.artworkColors?.length))) {
+          return fail(422, "VALIDATION_ERROR", "Data Clicker 3D belum lengkap.");
+        }
+        const detectedColorCount = new Set([spec.baseColorHex, ...(spec.artworkColors ?? [])].map(hex => hex.toUpperCase())).size;
+        if (detectedColorCount > 4) return fail(422, "COLOR_LIMIT_EXCEEDED_USE_2D", "Gunakan Clicker 2D (UV).", [
+          { field: "category", recommendedCategory: "CLICKER_2D_UV", detectedColorCount },
+        ]);
+      }
       if (!mappings.some(entry => entry.category === spec.category) && !Object.hasOwn(otherCategories, spec.category)) {
         return fail(422, "VALIDATION_ERROR", "Kategori tidak dikenali.", [{ field: "category", message: "Kategori wajib diisi." }]);
       }
-      if (Object.hasOwn(otherCategories, spec.category) && (!spec.uvRegistration || !spec.uploadToken)) {
+      if (Object.hasOwn(otherCategories, spec.category) && (!spec.baseShape || !spec.uvRegistration || !spec.uploadToken)) {
         return fail(422, "VALIDATION_ERROR", "Data UV belum lengkap.", [{ field: "uvRegistration", message: "Sertakan gambar dan koordinat UV." }]);
       }
       const {variantKey,variantLabel,priceIdr,shopeeUrl,isSimulated}=variant(spec);

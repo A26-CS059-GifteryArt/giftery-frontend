@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImagePlus, Minus, Plus, RotateCcw } from "lucide-react";
 import Image from "next/image";
+import { uvApprovalSpec } from "@/lib/fidget/approval-spec.mjs";
 import { keychainBase } from "@/lib/fidget/keychain-base.mjs";
 import { downloadBlob, maxArtworkBytes, readArtwork } from "@/lib/fidget/artwork";
 import { initialSettings, type Part, type ViewSettings } from "@/lib/fidget/types";
@@ -179,9 +180,8 @@ export function UvStudio({category,artwork,setArtwork,analysis,onBack}:Props) {
         </>}
         {mappings&&<CatalogMappings mappings={mappings}/>}
         <ApproveDesign
-          spec={registration&&textureState?.placement?.fits&&analysis.status==="ready"?{
-            category,baseColorHex:baseColor,uvRegistration:registration,uploadToken:analysis.data.uploadToken,
-          }:null}
+          spec={registration&&textureState?.placement?.fits&&analysis.status==="ready"?
+            uvApprovalSpec(category,baseColor,registration,analysis.data.uploadToken,artwork.strip):null}
           model={studioBase?.model??null} colors={colors} scene={scene} singleSolid={isKeychain}
         />
       </div>

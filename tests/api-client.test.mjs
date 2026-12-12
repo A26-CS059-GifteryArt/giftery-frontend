@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { test } from "node:test";
 import { ApiError, createApiClient } from "../lib/api/client.mjs";
+import { clickerApprovalSpec, uvApprovalSpec } from "../lib/fidget/approval-spec.mjs";
+import { uvRegistration } from "../lib/fidget/uv-registration.mjs";
 import { admin, artwork, catalogServer, draft, draftResult, mappings, options, unauthorized } from "./fixtures/catalog-api.mjs";
 
 test("catalog requests use the /api/v1 base and return category-filtered mappings", async t => {
@@ -81,10 +83,50 @@ test("validation preserves individual errors and the UV recommendation", async t
       {field: "letters.0.bodyColorHex", message: "Periksa warna latar tombol pertama."},
     ],
   });
-  await assert.rejects(api.validateDesign({category: "CLICKER_3D", detectedColorCount: 5}), {
+  await assert.rejects(api.validateDesign({
+    category: "CLICKER_3D", baseShape: "Disk", baseColorHex: "#000000", text: "TEST",
+    artworkColors: ["#112233", "#223344", "#334455", "#445566"],
+  }), {
     code: "COLOR_LIMIT_EXCEEDED_USE_2D",
     details: [{field: "category", recommendedCategory: "CLICKER_2D_UV", detectedColorCount: 5}],
   });
+});
+
+test("clicker approval submits production colors, physical options and an artwork source", async t => {
+  const api = await fixtureClient(t);
+  const settings = { source: "text", text: " GIFT ", font: "Giftery Sans", split: true, size: 64, hang: true, hole: 5, hangAngle: 90, strip: false };
+  const model = { parts: [
+    { id: "housing", color: "#263147" },
+    { id: "cap", color: "#ffffff" },
+    { id: "art-0", color: "#FFFFFF" },
+    { id: "art-1", color: "#ff0000" },
+  ] };
+  const spec = clickerApprovalSpec(settings, "Disk", model, { housing: "#abcdef" });
+  assert.deepEqual(spec, {
+    category: "CLICKER_3D", baseShape: "Disk", baseColorHex: "#ABCDEF", hangTab: true, holeDiameterMm: 5,
+    switchCount: 1, artworkColors: ["#FFFFFF", "#FF0000"], removeWhiteBg: false, text: "GIFT",
+    configuration: { source: "text", sizeMm: 64, hangAngleDeg: 90, fontName: "Giftery Sans", split: true,
+      partColors: { housing: "#ABCDEF", cap: "#FFFFFF", "art-0": "#FFFFFF", "art-1": "#FF0000" } },
+  });
+  assert.equal((await api.validateDesign(spec)).valid, true);
+  const image = clickerApprovalSpec({ ...settings, source: "image", hang: false }, "Outline", model, {}, "tmp_art_" + "a".repeat(32));
+  assert.equal(image.uploadToken, "tmp_art_" + "a".repeat(32));
+  assert.equal(image.hangTab, false);
+  assert.equal(Object.hasOwn(image, "text"), false);
+  assert.equal(Object.hasOwn(image, "holeDiameterMm"), false);
+  assert.equal((await api.validateDesign(image)).valid, true);
+});
+
+test("both UV studios submit the base shape, registration, and selected background handling", async t => {
+  const api = await fixtureClient(t);
+  const registration = uvRegistration(45, 50, 7);
+  const token = "tmp_art_" + "a".repeat(32);
+  for (const category of ["CLICKER_2D_UV", "KEYCHAIN_UV"]) {
+    const spec = uvApprovalSpec(category, "#F4E7CE", registration, token, category === "KEYCHAIN_UV");
+    assert.deepEqual(spec, { category, baseShape: "Round sq.", baseColorHex: "#F4E7CE", uvRegistration: registration,
+      uploadToken: token, removeWhiteBg: category === "KEYCHAIN_UV" });
+    assert.equal((await api.validateDesign(spec)).resolvedCategory, category);
+  }
 });
 
 test("validation precedes multipart approval and the saved design is returned by code", async t => {
