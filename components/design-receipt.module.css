@@ -1,0 +1,5 @@
+.receipt{max-width:720px}
+.receipt dl>div{gap:16px}
+.receipt dt{color:inherit}
+.receipt dd{text-align:right;overflow-wrap:anywhere}
+.receipt>p:last-of-type{margin-bottom:16px}

@@ -1,4 +1,4 @@
-export type ErrorDetail = { field: string; message: string };
+export type ErrorDetail = { field: string; message?: string; recommendedCategory?: Category; detectedColorCount?: number };
 export type ApiEnvelope<T> =
   | { success: true; data: T }
   | { success: false; error: { code: string; message: string; details?: ErrorDetail[] } };
@@ -11,6 +11,47 @@ export type PuzzleSpec = {
   size: string;
   baseColorHex: string;
   letters: { character: string; textColorHex: string; bodyColorHex: string; casingStyle: "Smooth" | "Bubbly" }[];
+};
+export type KeycapDraft = Partial<Omit<PuzzleSpec, "category" | "letters">> & {
+  letters?: Partial<PuzzleSpec["letters"][number]>[];
+};
+export type KeycapDraftResult = {
+  aiDraftLogId: string;
+  fallbackManual: boolean;
+  draft: KeycapDraft | null;
+  clarifications: { field: string; question: string }[];
+  summary: string | null;
+  confidence?: number;
+  message?: string;
+};
+export type UvRegistration = ReturnType<typeof import("../fidget/uv-registration.mjs").uvRegistration>;
+export type DesignSpec =
+  | (PuzzleSpec & { aiDraftLogId?: string })
+  | { category: "CLICKER_3D"; baseShape: string; sizeMm: number; hangTab: { enabled: boolean; diameterMm: number; angleDeg: number };
+      source: "text" | "image"; text?: string; fontName?: string; split?: boolean; partColors: Record<string, string>;
+      uploadToken?: string; detectedColorCount: number }
+  | { category: "CLICKER_2D_UV" | "KEYCHAIN_UV"; baseColorHex: string; uvRegistration: UvRegistration; uploadToken: string };
+export type DesignValidation = {
+  valid: boolean;
+  resolvedCategory: Category;
+  matchedVariant: Omit<ShopeeMapping, "id" | "category">;
+  filamentSummary: { extruderSlot: number; hex: string; name: string }[];
+};
+export type ApprovedDesign = {
+  designCode: string;
+  category: Category;
+  status: "APPROVED_FINAL";
+  approvedAt: string;
+  shopee: { variantKey: string; variantLabel: string; priceIdr: number; url: string; isSimulated: boolean; checkoutInstruction: string };
+  summary: { title: string; componentCount: number; switchCount: number; filamentCount: number };
+};
+export type PublicDesign = {
+  designCode: string;
+  category?: Category;
+  status?: string;
+  approvedAt?: string;
+  shopee?: Partial<ApprovedDesign["shopee"]> | null;
+  summary?: Partial<ApprovedDesign["summary"]> | null;
 };
 export type ArtworkUpload = {
   uploadToken: string;

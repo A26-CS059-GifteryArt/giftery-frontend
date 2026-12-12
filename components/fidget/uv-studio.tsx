@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImagePlus, Minus, Plus, RotateCcw } from "lucide-react";
 import Image from "next/image";
-import { ExtrudeGeometry, Path, Shape } from "three";
+import { keychainBase } from "@/lib/fidget/keychain-base.mjs";
 import { downloadBlob, maxArtworkBytes, readArtwork } from "@/lib/fidget/artwork";
 import { initialSettings, type Part, type ViewSettings } from "@/lib/fidget/types";
 import { removeUvWhiteBackground, uvPlacement, uvRegistration } from "@/lib/fidget/uv-registration.mjs";
 import { ArtworkAnalysisStatus, useArtworkAnalysis } from "./artwork-analysis";
+import { ApproveDesign } from "./approve-design";
 import { CatalogMappings, CatalogStatus, useCatalog } from "./catalog";
 import { ColorPicker } from "./color-picker";
 import { FidgetScene, type SceneHandle } from "./scene";
@@ -20,19 +21,6 @@ type Base = { model: { parts: Part[]; width: number; depth: number }; sheet: She
 const view: ViewSettings={mode:"together",angle:"perspective",separation:0,slice:50,switch:false,grid:false};
 const fields=[["offsetXMm","Geser X (mm)",-25,25,.5],["offsetYMm","Geser Y (mm)",-25,25,.5],["scale","Skala",.1,2,.05],["rotationDeg","Putaran (°)",0,360,1]] as const;
 const noop=()=>{};
-
-function keychainBase(): Base {
-  const width=45,height=50,top=3;
-  const x=-width/2,y=-height/2,r=3;
-  const shape=new Shape().moveTo(x+r,y).lineTo(-x-r,y).quadraticCurveTo(-x,y,-x,y+r)
-    .lineTo(-x,-y-r).quadraticCurveTo(-x,-y,-x-r,-y).lineTo(x+r,-y)
-    .quadraticCurveTo(x,-y,x,-y-r).lineTo(x,y+r).quadraticCurveTo(x,y,x+r,y);
-  shape.holes.push(new Path().absarc(0,21,2,0,Math.PI*2,true));
-  const geometry=new ExtrudeGeometry(shape,{depth:top,bevelEnabled:false,curveSegments:24});
-  const positions=new Float32Array(geometry.getAttribute("position").array);
-  geometry.dispose();
-  return {model:{width,depth:height,parts:[{id:"base",group:"housing",color:"#f4e7ce",positions,indices:Uint32Array.from({length:positions.length/3},(_,i)=>i)}]},sheet:{partId:"base",x:0,y:0,width,height,top}};
-}
 
 function clickerSheet(part: Part): Sheet {
   let top=-Infinity,l=Infinity,b=Infinity,r=-Infinity,t=-Infinity;
@@ -190,6 +178,12 @@ export function UvStudio({category,artwork,setArtwork,analysis,onBack}:Props) {
           },null,2),"giftery-uv.json","application/json")}>Simpan desain UV</button>
         </>}
         {mappings&&<CatalogMappings mappings={mappings}/>}
+        <ApproveDesign
+          spec={registration&&textureState?.placement?.fits&&analysis.status==="ready"?{
+            category,baseColorHex:baseColor,uvRegistration:registration,uploadToken:analysis.data.uploadToken,
+          }:null}
+          model={studioBase?.model??null} colors={colors} scene={scene} singleSolid={isKeychain}
+        />
       </div>
     </aside>
     <input ref={upload} type="file" accept=".png,.jpg,.jpeg,.webp,.svg" hidden onChange={e=>{void imageFile(e.target.files?.[0]);e.target.value="";}}/>

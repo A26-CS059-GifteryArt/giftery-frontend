@@ -18,6 +18,8 @@ import {
 } from "@/components/previews";
 import { designs, rupiah } from "@/lib/demo";
 import ProductVisual from "@/components/product-visual";
+import { DesignReceipt } from "@/components/design-receipt";
+import { isDesignCode } from "@/lib/api/client.mjs";
 const studios = {
   "generator/fidget-clicker": { studio: "clicker", title: "Fidget Clicker" },
   "generator/puzzle-keycap": { studio: "puzzle", title: "Puzzle Keycap" },
@@ -57,6 +59,7 @@ export async function generateMetadata({
     ketentuan: "Ketentuan",
   };
   const path=slug.join("/");
+  if (slug.length===2&&slug[0]==="desain"&&isDesignCode(slug[1])) return {title:"Detail desain"};
   return { title: studios[path as keyof typeof studios]?.title || names[path] || "Studio personal" };
 }
 export default async function Page({
@@ -67,6 +70,9 @@ export default async function Page({
   const { slug } = await params;
   const path = slug.join("/");
   const editor=studios[path as keyof typeof studios];
+  if (slug.length===2&&slug[0]==="desain"&&isDesignCode(slug[1])) {
+    return <div className="container page-content"><DesignReceipt code={slug[1]}/></div>;
+  }
   if (!routes.includes(path)) notFound();
   let content: React.ReactNode;
   if (path === "generator")

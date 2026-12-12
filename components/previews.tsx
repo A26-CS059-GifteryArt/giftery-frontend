@@ -220,7 +220,7 @@ export function LoginPreview() {
     </div>
   );
 }
-export function CopyCode({ code }: { code: string }) {
+export function CopyCode({ code, demo = true }: { code: string; demo?: boolean }) {
   const [status, setStatus] = useState("");
   return (
     <>
@@ -229,7 +229,7 @@ export function CopyCode({ code }: { code: string }) {
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(code);
-            setStatus("Kode contoh disalin.");
+            setStatus(demo ? "Kode contoh disalin." : "Kode desain disalin.");
           } catch {
             setStatus(`Salin manual: ${code}`);
           }

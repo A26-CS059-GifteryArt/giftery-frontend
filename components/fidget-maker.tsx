@@ -12,6 +12,8 @@ import { ColorPicker } from "./fidget/color-picker";
 import { CatalogMappings, CatalogStatus, useCatalog } from "./fidget/catalog";
 import { ArtworkAnalysisStatus, useArtworkAnalysis } from "./fidget/artwork-analysis";
 import { UvStudio } from "./fidget/uv-studio";
+import { ApproveDesign } from "./fidget/approve-design";
+import type { DesignSpec } from "@/lib/api/types";
 import Image from "next/image";
 import styles from "./fidget/maker.module.css";
 
@@ -170,6 +172,18 @@ export function FidgetMaker() {
     setUv(true);
   }
   if(uv)return <UvStudio category="CLICKER_2D_UV" artwork={uvArtwork} setArtwork={setUvArtwork} analysis={analysis} onBack={()=>setUv(false)}/>;
+  const spec:DesignSpec|null=canExport&&fitsPlate&&model&&(!settings.hang||!legacyHole)?{
+    category:"CLICKER_3D",
+    baseShape:shapes.find(shape=>shape.id===settings.shape)!.catalog,
+    sizeMm:settings.size,
+    hangTab:{enabled:settings.hang,diameterMm:settings.hole,angleDeg:settings.hangAngle},
+    source:settings.source,
+    ...(imageMode?{uploadToken:analysis.status==="ready"?analysis.data.uploadToken:undefined}:{
+      text:settings.text,fontName:settings.font.replace(/^Giftery /,""),split:settings.split,
+    }),
+    partColors:Object.fromEntries(model.parts.map(part=>[part.id,colors[part.id]??part.color])),
+    detectedColorCount:analysis.status==="ready"?analysis.data.detectedColorCount:printColors,
+  }:null;
 
   return <div className={styles.maker}>
     <section className={styles.workspace} aria-label="Pratinjau Clicker 3D">
@@ -250,6 +264,7 @@ export function FidgetMaker() {
         <p className={styles.hint}>Uji cetak untuk memastikan kecocokan sakelar.</p>
         <div className={styles.saveRow}><button onClick={()=>downloadBlob(JSON.stringify({version:1,settings,colors,fontAsset:fontAsset?.name===settings.font?fontAsset:null},null,2),"giftery-clicker.json","application/json")}>Simpan desain</button><button onClick={()=>designInput.current?.click()}>Muat desain</button></div>
       </Step>
+      <ApproveDesign spec={spec} model={model} colors={colors} scene={scene} onRecommendUv={openUv}/>
       {notice&&<div className={styles.notice} role="status">{notice}<button aria-label="Tutup pesan" onClick={()=>setNotice("")}>×</button></div>}
       <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setSettings(initialDraft);setColors({});setView(defaultView);setIssue(null);setNotice("");scene.current?.reset();}}>Reset desain</button></div>
     </aside>

@@ -10,6 +10,9 @@ import { initialSettings, type Model, type ViewSettings } from "@/lib/fidget/typ
 import { rupiah } from "@/lib/demo";
 import { ColorPicker } from "./fidget/color-picker";
 import { CatalogMappings, CatalogStatus, useCatalog } from "./fidget/catalog";
+import { KeycapAssistant } from "./fidget/keycap-assistant";
+import { ApproveDesign } from "./fidget/approve-design";
+import type { KeycapDraft } from "@/lib/api/types";
 import styles from "./fidget/maker.module.css";
 
 function Section({number,title,children}:{number:string;title:string;children:ReactNode}) {
@@ -24,6 +27,7 @@ export function PuzzleMaker(){
   const rules=options?.keycapRules;
   const [name,setWord]=useState("GIFT"),[chosenFont,setFont]=useState(fonts[0]),[chosenSize,setSize]=useState(30);
   const [chosenStyles,setBodyStyles]=useState<("smooth"|"bubbly"|undefined)[]>([]);
+  const [aiDraftLogId,setAiDraftLogId]=useState<string>();
   const maxLength=Math.min(8,Math.max(1,rules?.maxLength??8));
   const word=isPuzzleText(name,maxLength)?name:"";
   const supportedFonts=fonts.filter(font=>rules?.supportedFonts.includes(font.replace("Giftery ","")));
@@ -89,14 +93,36 @@ export function PuzzleMaker(){
       const palette:Record<string,string>={};
       for(const [id,color] of Object.entries(d.colors||{}))if(/^(housing|key-[0-7]-(cap|art-0))$/.test(id)&&typeof color==="string"&&/^#[a-f0-9]{6}$/i.test(color))palette[id]=color;
       if(d.bodyStyles!==undefined&&(!Array.isArray(d.bodyStyles)||d.bodyStyles.length>8||d.bodyStyles.some((v:unknown)=>v!=="smooth"&&v!=="bubbly")))throw new Error();
-      setBodyStyles(Array.from({length:8},(_,i)=>d.bodyStyles?.[i]||d.bodyStyle||"smooth"));setWord(d.word);setFont(d.font);setSize(d.size);setColors(palette);setSelected(0);setNotice("Desain berhasil dimuat.");
+      setBodyStyles(Array.from({length:8},(_,i)=>d.bodyStyles?.[i]||d.bodyStyle||"smooth"));setWord(d.word);setFont(d.font);setSize(d.size);setColors(palette);setSelected(0);setAiDraftLogId(undefined);setNotice("Desain berhasil dimuat.");
     }catch{setNotice("File desain puzzle tidak valid.");}
   }
   const colorFor=(id:string)=>colors[id]||model?.parts.find(p=>p.id===id)?.color||"#ffffff";
   const colorInput=(id:string,label:string)=><ColorPicker label={label} palette={options?.filamentColors} active={id===colorTarget} value={colorFor(id)} onChange={value=>setColors(c=>({...c,[id]:value}))}/>;
+  const spec=ready?puzzleSpec({text:word,fontName:font,size:puzzleSizes.find(([value])=>value===size)![1],casingStyles:bodyStyles,colorFor}):null;
+  function applyDraft(draft:KeycapDraft,logId:string){
+    const nextWord=isPuzzleText(draft.text,maxLength)?draft.text!:word;
+    const nextFont=fontChoices.find(value=>value===`Giftery ${draft.fontName}`);
+    const nextSize=sizeChoices.find(([,label])=>label===draft.size);
+    const nextLetters=Array.isArray(draft.letters)?draft.letters:[];
+    const validColor=(color:unknown):color is string=>typeof color==="string"&&/^#[0-9a-f]{6}$/i.test(color);
+    const palette:Record<string,string>={};
+    if(validColor(draft.baseColorHex))palette.housing=draft.baseColorHex;
+    const styles=Array.from(nextWord,(character,i)=>{
+      const letter=nextLetters[i];
+      if(letter?.character!==character)return undefined;
+      if(validColor(letter.textColorHex))palette[`key-${i}-art-0`]=letter.textColorHex;
+      if(validColor(letter.bodyColorHex))palette[`key-${i}-cap`]=letter.bodyColorHex;
+      return styleChoices.find(([,label])=>label===letter.casingStyle)?.[0];
+    });
+    if(isPuzzleText(draft.text,maxLength))setWord(nextWord);
+    if(nextFont)setFont(nextFont);
+    if(nextSize)setSize(nextSize[0]);
+    setBodyStyles(previous=>Array.from({length:8},(_,i)=>styles[i]??previous[i]));
+    setColors(previous=>({...previous,...palette}));setSelected(0);setColorTarget("key-0-cap");
+    setAiDraftLogId(logId);setNotice("Draf diterapkan. Tinjau desain sebelum menyetujui.");
+  }
   function saveDesign(){
-    if(!ready)return;
-    const spec=puzzleSpec({text:word,fontName:font,size:puzzleSizes.find(([value])=>value===size)![1],casingStyles:bodyStyles,colorFor});
+    if(!spec)return;
     downloadBlob(JSON.stringify({version:1,type:"puzzle",word,font,size,bodyStyles,colors,spec},null,2),"giftery-puzzle.json","application/json");
   }
   return <div className={styles.maker}>
@@ -113,6 +139,7 @@ export function PuzzleMaker(){
     <aside className={styles.panel}>
       <header className={styles.intro}><p>STUDIO PUZZLE KEYCAP</p><h1>Puzzle Keycap</h1><span>Rangkai namamu, pilih warna favoritmu.</span></header>
       <CatalogStatus status={status}/>
+      <KeycapAssistant onApply={applyDraft}/>
       <Section number="01" title="Nama & jenis huruf">
         <label className={styles.textLabel}>Nama atau inisial <span>{name.length}/{maxLength}</span><input aria-label="Nama puzzle" aria-invalid={!word} aria-describedby="puzzle-text-hint" value={name} placeholder="GIFT" onChange={e=>{setWord(e.target.value.toUpperCase());setSelected(0);}}/></label>
         <p id="puzzle-text-hint" className={word?styles.hint:styles.warning}>Masukkan 1–{maxLength} huruf A–Z atau angka 0–9, satu tombol per karakter.</p>
@@ -146,8 +173,9 @@ export function PuzzleMaker(){
         <button className={styles.linkButton} disabled={status==="loading"} onClick={()=>designInput.current?.click()}>Muat desain (.json)</button>
         <p className={styles.hint}>Tutup tombol terpisah, satu dasar bersama. Uji cetak untuk memastikan kecocokan sakelar.</p>
       </Section>
+      <ApproveDesign spec={spec&&fits?{...spec,aiDraftLogId}:null} model={model} colors={colors} scene={scene}/>
       {notice&&<p role="status" className={styles.warning}>{notice}</p>}
-      <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setBodyStyles([]);setWord("GIFT");setFont(fonts[0]);setSize(30);setColors({});setSelected(0);setView(defaultView);setNotice("");}}>Reset desain</button></div>
+      <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setBodyStyles([]);setWord("GIFT");setFont(fonts[0]);setSize(30);setColors({});setSelected(0);setView(defaultView);setAiDraftLogId(undefined);setNotice("");}}>Reset desain</button></div>
     </aside>
     <input ref={designInput} type="file" accept=".json" hidden onChange={e=>{void loadDesign(e.target.files?.[0]);e.target.value="";}}/>
   </div>;

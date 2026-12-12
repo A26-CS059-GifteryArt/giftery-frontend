@@ -46,6 +46,17 @@
 .workspaceFoot{border-color:var(--line);background:#f8fbff}.panel{border-color:var(--line);background:#fffdf8}.intro p{display:none}.intro h1{font-family:inherit;color:var(--ink);font-size:32px;font-weight:750;letter-spacing:-1.2px}.intro>span{font-size:15px}
 .step{border-color:#dbe5f2;border-radius:16px;background:#fffdf8}.step>summary{padding:17px 16px;min-height:60px}.step>summary:hover{background:#f3f7ff;border-radius:16px}.step>summary h2{font-size:16px;font-weight:750}.step>summary>span{color:#3166e8}.stepContent{padding:18px 16px}.tabs{border:0;border-radius:14px;background:#eaf1ff}.tabs button{border-radius:10px}.tabs button[aria-pressed=true]{border:0;background:#fff;color:#2458d1;box-shadow:0 4px 10px rgba(33,61,117,.1)}
 .textLabel input,.selectLabel select{border-color:#d5e1f2;border-radius:12px;background:#fffdf8}.fontGrid button,.shapes button,.palettePicker,.fitPanel{border-color:#d5e1f2;border-radius:14px;background:#fffdf8}.fontGrid button[aria-pressed=true],.shapes button[aria-pressed=true]{border-color:#8caef0;background:#eaf2ff}.primary{border-radius:14px;background:#3166e8;border-color:#3166e8;box-shadow:0 8px 18px rgba(49,102,232,.16)}.primary:hover{background:#2456cc}.exportRow button{border-color:#d5e1f2;border-radius:12px;background:#fff}.warning{border-radius:12px}.notice{border-radius:16px}
+.assistantDrawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,430px);max-width:none;height:100%;max-height:none;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,5vw,28px);border:0;background:#fffdf8;color:#182947}
+.assistantDrawer::backdrop{background:#14274766}
+.assistantHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.assistantHeader h2{font-size:22px;margin:0}
+.assistantDrawer form,.assistantResult{display:grid;gap:14px;margin-bottom:18px}
+.assistantDrawer textarea{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid #a7b8d0;border-radius:12px;background:#fff;font:inherit;resize:vertical}
+.assistantResult h3,.assistantResult p,.assistantResult ul,.assistantDrawer .warning p,.approvalError p{margin:0}
+.assistantResult ul,.approvalError ul{padding-left:20px;list-style:disc}
+.assistantDrawer .warning p,.approvalError p{color:inherit}
+.assistantResult h3{font-size:16px}
+.assistantDrawer :focus-visible{outline:2px solid #2456cc;outline-offset:3px}
 @media(max-width:850px){.maker{width:100%;margin:8px auto 0;border-radius:22px}.workspace{top:0}.panel{padding:22px 18px}.intro h1{font-size:30px}}
 
 @media(min-width:851px){.maker{width:100%;margin:12px 0 0}}

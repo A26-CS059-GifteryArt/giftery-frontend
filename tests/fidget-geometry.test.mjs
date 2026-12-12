@@ -4,7 +4,20 @@ import Tracer from 'imagetracerjs';
 import { unzipSync, strFromU8 } from '../public/fidget-runtime/zip.js';
 import { buildModel } from '../public/fidget-runtime/geometry.mjs';
 import { exportModel } from '../public/fidget-runtime/export.mjs';
+import { keychainBase } from '../lib/fidget/keychain-base.mjs';
 globalThis.ImageTracer = Tracer;
+
+test('UV keychain exports its actual single-solid base as a printable 3MF', () => {
+  const {model}=keychainBase();
+  const archive=unzipSync(exportModel(model,{base:'#2458E9'},'3mf',true));
+  const xml=strFromU8(archive['3D/3dmodel.model']);
+  assert.equal((xml.match(/<object /g)||[]).length,1);
+  assert.equal((xml.match(/<item /g)||[]).length,1);
+  assert.match(xml,/<object id="2"[^>]+name="base"/);
+  assert.match(xml,/<item objectid="2" transform="1 0 0 0 1 0 0 0 1 26.5 29 0"/);
+  assert.match(xml,/displaycolor="#2458E9FF"/);
+  assert.ok((xml.match(/<vertex /g)||[]).length < model.parts[0].positions.length/3);
+});
 
 const settings = { source:'image',strip:true,colorCount:2,shape:'border',size:81,border:4.8,relief:.8,hang:false,hangAngle:90,hole:4 };
 function raster(pixel, width=120,height=70) {
