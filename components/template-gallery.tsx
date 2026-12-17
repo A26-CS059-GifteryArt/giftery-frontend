@@ -69,6 +69,7 @@ export default function TemplateGallery({ templates = designTemplates.slice(0, 4
             onKeyDown={(event) => move(event, index)}
           >
             <div className={styles.artwork} style={{ "--letter-count": template.settings.text.length } as CSSProperties} aria-hidden="true"><KeyArt word={template.settings.text} palette={designTemplatePalette(template)} /></div>
+            <span className={styles.useTemplate}>Gunakan template</span>
           </Link>
         ))}
       </div>
