@@ -6,24 +6,9 @@ import { designTemplates, designTemplateHref, designTemplatePalette, type Design
 import { KeyArt } from "./ui";
 import styles from "./template-gallery.module.css";
 
-// Adapted from the Dynamic Grid Gallery reference supplied by Farrel
-// (Originkit / useLayouts): expand the active tile's row and column.
-function tracks(count: number, active: number | null) {
-  return Array.from({ length: count }, (_, index) =>
-    active === null ? "1fr" : index === active ? "1.95fr" : "0.9fr",
-  ).join(" ");
-}
-
 export default function TemplateGallery({ templates = designTemplates.slice(0, 4), catalog = false }: { templates?: DesignTemplate[]; catalog?: boolean }) {
   const [active, setActive] = useState<number | null>(null);
   const columns = catalog ? 3 : 2;
-  const gridStyle = {
-    "--columns": tracks(columns, active === null ? null : active % columns),
-    "--rows": tracks(Math.ceil(templates.length / columns), active === null ? null : Math.floor(active / columns)),
-    "--phone-columns": tracks(2, active === null ? null : active % 2),
-    "--phone-rows": tracks(Math.ceil(templates.length / 2), active === null ? null : Math.floor(active / 2)),
-  } as CSSProperties;
-
   function move(event: KeyboardEvent<HTMLAnchorElement>, index: number) {
     const count = window.matchMedia("(max-width: 700px)").matches ? 2 : columns;
     const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: count, ArrowUp: -count }[event.key];
@@ -43,7 +28,6 @@ export default function TemplateGallery({ templates = designTemplates.slice(0, 4
     <div>
       <div
         className={`${styles.grid} ${catalog ? styles.catalogGrid : ""}`}
-        style={gridStyle}
         role="group"
         aria-label="Contoh template desain"
         onPointerLeave={(event) => {
