@@ -1,11 +1,12 @@
 .grid {
   display: grid;
-  min-height: 430px;
+  min-height: 360px;
   grid-template-columns: var(--columns);
   grid-template-rows: var(--rows);
   gap: 8px;
   transition: grid-template-columns .5s cubic-bezier(.25,1,.5,1), grid-template-rows .5s cubic-bezier(.25,1,.5,1);
 }
+.catalogGrid { min-height: 0; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: none; grid-auto-rows: 260px; gap: 16px; }
 
 .tile {
   position: relative;
@@ -38,7 +39,8 @@
 .artwork :global(.art-switch) { display: none; }
 
 @media (max-width: 700px) {
-  .grid { min-height: 480px; grid-template-columns: var(--phone-columns); grid-template-rows: var(--phone-rows); }
+  .grid { grid-template-columns: var(--phone-columns); grid-template-rows: var(--phone-rows); }
+  .catalogGrid { min-height: 0; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: none; grid-auto-rows: 220px; gap: 12px; }
   .tile { border-radius: 12px; }
 }
 

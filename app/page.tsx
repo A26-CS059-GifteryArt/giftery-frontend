@@ -7,6 +7,7 @@ import {
 import HeroScene from "@/components/hero-scene";
 import ProductVisual from "@/components/product-visual";
 import TemplateGallery from "@/components/template-gallery";
+import { designCategories } from "@/lib/design-templates.mjs";
 import { FAQ } from "@/components/ui";
 import styles from "@/components/homepage.module.css";
 
@@ -56,31 +57,22 @@ export default function Home() {
           <div className={styles.productColumn}>
             <h2>Pilih produk.<br />Buat versimu.</h2>
             <div className={styles.productList}>
-              <article className={`${styles.productStory} ${styles.clickerStory}`}>
-                <div className={styles.productVisual}>
-                  <ProductVisual word="G" single />
-                </div>
-                <div className={styles.productCopy}>
-                  <h3>Fidget Clicker</h3>
-                  <p>Clicker custom dengan huruf, warna, dan opsi desain yang bisa kamu atur sendiri. Dicetak 3D untuk hasil rapi dan nyaman digunakan.</p>
-                  <Link href="/generator/fidget-clicker">Customize clicker <ArrowUpRight aria-hidden="true" /></Link>
-                </div>
-              </article>
-              <article className={`${styles.productStory} ${styles.keycapStory}`}>
-                <div className={styles.productVisual}>
-                  <ProductVisual word="YOU" />
-                </div>
-                <div className={styles.productCopy}>
-                  <h3>Puzzle Keycap</h3>
-                  <p>Rangkai nama, inisial, atau kata favorit. Setiap huruf bisa punya warna sendiri dan menyatu jadi satu objek.</p>
-                  <Link href="/generator/puzzle-keycap">Customize keycap <ArrowUpRight aria-hidden="true" /></Link>
-                </div>
-              </article>
+              {designCategories.map(category => (
+                <Link className={styles.productStory} data-product={category.id} href={category.href} key={category.id}>
+                  <div className={styles.productVisual} aria-hidden="true">
+                    <ProductVisual word={category.id === "puzzle" ? "YOU" : "G"} single={category.id === "clicker"} variant={category.id === "clicker-uv" ? "clicker-uv" : category.id === "keychain" ? "keychain-uv" : "keycap"} />
+                  </div>
+                  <div className={styles.productCopy}>
+                    <h3>{category.title}</h3><ArrowUpRight aria-hidden="true" />
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
           <section className={styles.templates} id="template" aria-labelledby="templates-title">
             <h2 id="templates-title">Inspirasi desain.<br />Jadikan versimu.</h2>
             <TemplateGallery />
+            <Link className={styles.moreTemplates} href="/template">Lihat lebih banyak <ArrowRight aria-hidden="true" /></Link>
           </section>
         </div>
       </section>
