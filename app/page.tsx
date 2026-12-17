@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Box, Download, MousePointerClick,
+  ArrowRight, ArrowUpRight, Download,
   Palette, Rotate3D, ShoppingBag, Sparkles, Star,
 } from "lucide-react";
 import HeroScene from "@/components/hero-scene";
@@ -52,44 +52,37 @@ export default function Home() {
       </section>
 
       <section className={`container ${styles.products}`} id="produk">
-        <div className={styles.sectionHeading}>
-          <h2>Pilih produk.<br />Buat versimu.</h2>
-          <p>Setiap desain dicetak 3D dengan detail rapi, material pilihan, dan harga yang mudah dijangkau.</p>
+        <div className={styles.productLayout}>
+          <div className={styles.productColumn}>
+            <h2>Pilih produk.<br />Buat versimu.</h2>
+            <div className={styles.productList}>
+              <article className={`${styles.productStory} ${styles.clickerStory}`}>
+                <div className={styles.productVisual}>
+                  <ProductVisual word="G" single />
+                </div>
+                <div className={styles.productCopy}>
+                  <h3>Fidget Clicker</h3>
+                  <p>Clicker custom dengan huruf, warna, dan opsi desain yang bisa kamu atur sendiri. Dicetak 3D untuk hasil rapi dan nyaman digunakan.</p>
+                  <Link href="/generator/fidget-clicker">Customize clicker <ArrowUpRight aria-hidden="true" /></Link>
+                </div>
+              </article>
+              <article className={`${styles.productStory} ${styles.keycapStory}`}>
+                <div className={styles.productVisual}>
+                  <ProductVisual word="YOU" />
+                </div>
+                <div className={styles.productCopy}>
+                  <h3>Puzzle Keycap</h3>
+                  <p>Rangkai nama, inisial, atau kata favorit. Setiap huruf bisa punya warna sendiri dan menyatu jadi satu objek.</p>
+                  <Link href="/generator/puzzle-keycap">Customize keycap <ArrowUpRight aria-hidden="true" /></Link>
+                </div>
+              </article>
+            </div>
+          </div>
+          <section className={styles.templates} id="template" aria-labelledby="templates-title">
+            <h2 id="templates-title">Inspirasi desain.<br />Segera untukmu.</h2>
+            <TemplateGallery />
+          </section>
         </div>
-        <div className={styles.productList}>
-          <article className={`${styles.productStory} ${styles.clickerStory}`}>
-            <div className={styles.productVisual}>
-              <ProductVisual word="G" single />
-              <span className={styles.visualBubble}>Klik. Klik. Puas.</span>
-            </div>
-            <div className={styles.productCopy}>
-              <span className={styles.productIcon}><MousePointerClick aria-hidden="true" /></span>
-              <h3>Fidget Clicker</h3>
-              <p>Clicker custom dengan huruf, warna, dan opsi desain yang bisa kamu atur sendiri. Dicetak 3D untuk hasil rapi dan nyaman digunakan.</p>
-              <Link href="/generator/fidget-clicker">Customize clicker <ArrowUpRight aria-hidden="true" /></Link>
-            </div>
-          </article>
-          <article className={`${styles.productStory} ${styles.keycapStory}`}>
-            <div className={styles.productVisual}>
-              <ProductVisual word="YOU" />
-              <span className={styles.visualBubble}>Susun sesukamu.</span>
-            </div>
-            <div className={styles.productCopy}>
-              <span className={styles.productIcon}><Box aria-hidden="true" /></span>
-              <h3>Puzzle Keycap</h3>
-              <p>Rangkai nama, inisial, atau kata favorit. Setiap huruf bisa punya warna sendiri dan menyatu jadi satu objek.</p>
-              <Link href="/generator/puzzle-keycap">Customize keycap <ArrowUpRight aria-hidden="true" /></Link>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section className={`container ${styles.templates}`} id="template" aria-labelledby="templates-title">
-        <div className={styles.sectionHeading}>
-          <h2 id="templates-title">Inspirasi desain.<br />Segera untukmu.</h2>
-          <p>Intip contoh tampilan template. Koleksi ini masih placeholder dan belum bisa dipakai di studio.</p>
-        </div>
-        <TemplateGallery />
       </section>
 
       <section className={styles.reviews} aria-labelledby="reviews-title">

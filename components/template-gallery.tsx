@@ -48,13 +48,11 @@ export default function TemplateGallery() {
 
   return (
     <div>
-      <p className={styles.hint} id="template-help">Sorot, fokuskan, atau ketuk untuk memperbesar contoh.</p>
       <div
         className={styles.grid}
         style={gridStyle}
         role="group"
         aria-label="Contoh template desain"
-        aria-describedby="template-help"
         onPointerLeave={(event) => {
           if (event.pointerType === "mouse" && !event.currentTarget.contains(document.activeElement)) setActive(null);
         }}
@@ -80,7 +78,6 @@ export default function TemplateGallery() {
             onKeyDown={(event) => move(event, index)}
           >
             <div className={styles.artwork} aria-hidden="true"><KeyArt word={template.word} /></div>
-            <span className={styles.label}>{template.title}</span>
           </button>
         ))}
       </div>
