@@ -67,7 +67,7 @@ export default function TemplateGallery() {
             }}
             onKeyDown={(event) => move(event, index)}
           >
-            <div className={styles.artwork} aria-hidden="true"><KeyArt word={template.settings.text} palette={designTemplatePalette(template)} /></div>
+            <div className={styles.artwork} style={{ "--letter-count": template.settings.text.length } as CSSProperties} aria-hidden="true"><KeyArt word={template.settings.text} palette={designTemplatePalette(template)} /></div>
           </Link>
         ))}
       </div>
