@@ -7,6 +7,7 @@ import { resolveClickerGeometry } from "@/lib/fidget/catalog-geometry.mjs";
 import { clickerColorCount } from "@/lib/fidget/clicker-colors.mjs";
 import { clickerApprovalSpec } from "@/lib/fidget/approval-spec.mjs";
 import { initialSettings, type Model, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
+import type { DesignTemplate } from "@/lib/design-templates.mjs";
 import { layoutOnA1 } from "@/public/fidget-runtime/plate.mjs";
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
 import { ColorPicker } from "./fidget/color-picker";
@@ -41,11 +42,11 @@ function loadSettings(value: unknown): Settings {
   return {source:s.source as Settings["source"],text:s.text,font:s.font,split:!!s.split,image:s.image as string|null,imageName:String(s.imageName||"").slice(0,200),strip:!!s.strip,colorCount:Math.round(number("colorCount",2,8)),shape:s.shape as ShapeKind,size:number("size",32,120),border:Math.max(5,number("border",0,10)),relief:number("relief",.4,2.4),fitClearance:number("fitClearance",.1,.6,initialSettings.fitClearance),shellBorder:Math.max(5,number("shellBorder",1.4,10,initialSettings.shellBorder)),wallThickness:Math.max(1.6,number("wallThickness",1.2,3.2,initialSettings.wallThickness)),plateThickness:number("plateThickness",1.6,4,initialSettings.plateThickness),skirtThickness:number("skirtThickness",.8,2,initialSettings.skirtThickness),skirtDepth:number("skirtDepth",1.5,5,initialSettings.skirtDepth),floorThickness:number("floorThickness",1.2,3,initialSettings.floorThickness),switchTolerance:number("switchTolerance",-.15,.4,initialSettings.switchTolerance),stemTolerance:number("stemTolerance",-.08,.25,initialSettings.stemTolerance),switchStructuralMargin:number("switchStructuralMargin",2,6,initialSettings.switchStructuralMargin),minimumSwitchFootprint:number("minimumSwitchFootprint",24,40,initialSettings.minimumSwitchFootprint),hang:!!s.hang,hangAngle:number("hangAngle",0,360),hole:number("hole",3,8)};
 }
 
-export function FidgetMaker({ initialUv = false }: { initialUv?: boolean }) {
+export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?: boolean; initialTemplate?: DesignTemplate }) {
   const [uv,setUv]=useState(initialUv);
   const {status,options,mappings}=useCatalog("CLICKER_3D");
   const rules=options?.clickerRules;
-  const [draft,setSettings]=useState<Omit<Settings,"shape"|"hole">&{shape:ShapeKind|null;hole:number|null}>(initialDraft);
+  const [draft,setSettings]=useState<Omit<Settings,"shape"|"hole">&{shape:ShapeKind|null;hole:number|null}>(()=>initialTemplate?{...initialSettings,...initialTemplate.settings}:initialDraft);
   const shapeChoices=useMemo(()=>{
     const supported=shapes.filter(shape=>rules?.baseShapes.includes(shape.catalog));
     return supported.length?supported:shapes;
@@ -62,7 +63,7 @@ export function FidgetMaker({ initialUv = false }: { initialUv?: boolean }) {
   const legacyHole=settings.hole<hang.min||settings.hole>hang.max;
   const uploadLimit=rules&&rules.maxUploadBytes>0?Math.min(maxArtworkBytes,rules.maxUploadBytes):maxArtworkBytes;
   const uploadLimitLabel=(uploadLimit/1024/1024).toLocaleString("id-ID",{maximumFractionDigits:2});
-  const [colors,setColors]=useState<Record<string,string>>({});
+  const [colors,setColors]=useState<Record<string,string>>(()=>({...initialTemplate?.colors}));
   const [result,setResult]=useState<{model:Model;key:string}|null>(null);
   const [issue,setIssue]=useState<{key:string;message:string}|null>(null);
   const [notice,setNotice]=useState("");

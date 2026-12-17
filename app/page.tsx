@@ -79,7 +79,7 @@ export default function Home() {
             </div>
           </div>
           <section className={styles.templates} id="template" aria-labelledby="templates-title">
-            <h2 id="templates-title">Inspirasi desain.<br />Segera untukmu.</h2>
+            <h2 id="templates-title">Inspirasi desain.<br />Jadikan versimu.</h2>
             <TemplateGallery />
           </section>
         </div>

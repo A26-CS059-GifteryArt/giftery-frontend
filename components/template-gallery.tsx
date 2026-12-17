@@ -1,18 +1,10 @@
 "use client";
 
 import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import Link from "next/link";
+import { designTemplates, designTemplateHref, designTemplatePalette } from "@/lib/design-templates.mjs";
 import { KeyArt } from "./ui";
 import styles from "./template-gallery.module.css";
-
-// Placeholder content only; selecting a tile previews it, not a studio preset.
-const templates = [
-  { title: "Inisial manis", word: "G", color: "pink" },
-  { title: "Warna pastel", word: "YOU", color: "lavender" },
-  { title: "Sapaan kecil", word: "HI", color: "blue" },
-  { title: "Nama favorit", word: "NANA", color: "mint" },
-  { title: "Pesan sayang", word: "LOVE", color: "peach" },
-  { title: "Versi kamu", word: "ME", color: "yellow" },
-];
 
 // Adapted from the Dynamic Grid Gallery reference supplied by Farrel
 // (Originkit / useLayouts): expand the active tile's row and column.
@@ -31,7 +23,7 @@ export default function TemplateGallery() {
     "--phone-rows": tracks(3, active === null ? null : Math.floor(active / 2)),
   } as CSSProperties;
 
-  function move(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+  function move(event: KeyboardEvent<HTMLAnchorElement>, index: number) {
     const columns = window.matchMedia("(max-width: 700px)").matches ? 2 : 3;
     const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns }[event.key];
     if (event.key === "Escape") {
@@ -40,10 +32,10 @@ export default function TemplateGallery() {
     }
     if (step === undefined) return;
     const next = index + step;
-    if (next < 0 || next >= templates.length) return;
+    if (next < 0 || next >= designTemplates.length) return;
     event.preventDefault();
-    const buttons = event.currentTarget.parentElement?.querySelectorAll("button");
-    buttons?.[next]?.focus();
+    const links = event.currentTarget.parentElement?.querySelectorAll("a");
+    links?.[next]?.focus();
   }
 
   return (
@@ -60,25 +52,23 @@ export default function TemplateGallery() {
           if (!event.currentTarget.contains(event.relatedTarget)) setActive(null);
         }}
       >
-        {templates.map((template, index) => (
-          <button
-            key={template.title}
-            type="button"
-            className={`${styles.tile} ${styles[template.color]}`}
+        {designTemplates.map((template, index) => (
+          <Link
+            key={template.id}
+            href={designTemplateHref(template)}
+            className={`${styles.tile} ${styles[template.tone]}`}
             data-active={active === index}
-            aria-pressed={active === index}
-            aria-label={`Contoh template ${template.title}`}
+            aria-label={`Gunakan template ${template.title} (${template.studio === "puzzle" ? "Puzzle Keycap" : "Fidget Clicker"})`}
             onPointerEnter={(event) => {
               if (event.pointerType === "mouse") setActive(index);
             }}
             onFocus={(event) => {
               if (event.currentTarget.matches(":focus-visible")) setActive(index);
             }}
-            onClick={() => setActive(active === index ? null : index)}
             onKeyDown={(event) => move(event, index)}
           >
-            <div className={styles.artwork} aria-hidden="true"><KeyArt word={template.word} /></div>
-          </button>
+            <div className={styles.artwork} aria-hidden="true"><KeyArt word={template.settings.text} palette={designTemplatePalette(template)} /></div>
+          </Link>
         ))}
       </div>
     </div>

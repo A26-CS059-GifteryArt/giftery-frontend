@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { getDesignTemplate } from "@/lib/design-templates.mjs";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -18,10 +20,17 @@ const FidgetMaker = dynamic(() => import("./fidget-maker").then(module => module
 const KeychainMaker = dynamic(() => import("./keychain-maker").then(module => module.KeychainMaker));
 
 export function EditorPreview({ studio }: { studio: "puzzle" | "clicker" | "clicker-uv" | "keychain" }) {
-  if (studio === "puzzle") return <PuzzleMaker />;
+  return <Suspense fallback={<p role="status">Memuat studio…</p>}><TemplateEditor studio={studio} /></Suspense>;
+}
+
+function TemplateEditor({ studio }: { studio: "puzzle" | "clicker" | "clicker-uv" | "keychain" }) {
+  const searchParams = useSearchParams();
+  const template = getDesignTemplate(searchParams.get("template"), studio);
+  const editorKey = `${studio}:${template?.id ?? "default"}`;
+  if (studio === "puzzle") return <PuzzleMaker key={editorKey} initialTemplate={template} />;
   if (studio === "keychain") return <KeychainMaker />;
   if (studio === "clicker-uv") return <FidgetMaker initialUv />;
-  return <FidgetMaker />;
+  return <FidgetMaker key={editorKey} initialTemplate={template} />;
 }
 
 export function LoginPreview() {

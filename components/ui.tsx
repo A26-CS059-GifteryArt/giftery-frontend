@@ -32,9 +32,11 @@ export function DemoNotice({
 export function KeyArt({
   word = "GIFT",
   variant = "blue",
+  palette,
 }: {
   word?: string;
   variant?: string;
+  palette?: { base: string; caps: string[]; letters: string[] };
 }) {
   return (
     <div
@@ -43,9 +45,15 @@ export function KeyArt({
     >
       <div className="art-keys">
         {word.split("").map((letter, i) => (
-          <div key={i} className={`art-base key-${i % 4}`}>
+          <div key={i} className={`art-base key-${i % 4}`} style={palette ? {
+            background: palette.base, borderColor: palette.base,
+            boxShadow: `0 9px 0 color-mix(in srgb, ${palette.base}, #142d46 15%), 0 17px 0 color-mix(in srgb, ${palette.base}, #142d46 22%)`,
+          } : undefined}>
             <div className="art-switch" />
-            <div className="art-cap">{letter}</div>
+            <div className="art-cap" style={palette ? {
+              background: palette.caps[i], color: palette.letters[i], borderColor: palette.caps[i],
+              boxShadow: `0 6px 0 color-mix(in srgb, ${palette.caps[i]}, #142d46 20%), 0 10px 0 color-mix(in srgb, ${palette.caps[i]}, #142d46 30%)`,
+            } : undefined}>{letter}</div>
           </div>
         ))}
       </div>

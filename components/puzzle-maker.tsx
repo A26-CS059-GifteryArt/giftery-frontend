@@ -13,6 +13,7 @@ import { CatalogMappings, CatalogStatus, useCatalog } from "./fidget/catalog";
 import { KeycapAssistant } from "./fidget/keycap-assistant";
 import { ApproveDesign } from "./fidget/approve-design";
 import type { KeycapDraft } from "@/lib/api/types";
+import type { DesignTemplate } from "@/lib/design-templates.mjs";
 import styles from "./fidget/maker.module.css";
 
 function Section({number,title,children}:{number:string;title:string;children:ReactNode}) {
@@ -22,11 +23,11 @@ const defaultView:ViewSettings={mode:"together",angle:"perspective",separation:1
 const puzzleSizes = [[30,"Kecil"],[35,"Sedang"],[40,"Besar"]] as const;
 const casingStyles = [["smooth","Smooth"],["bubbly","Bubbly"]] as const;
 const casingLabels = {smooth:"Halus",bubbly:"Membulat"};
-export function PuzzleMaker(){
+export function PuzzleMaker({initialTemplate}:{initialTemplate?:DesignTemplate} = {}){
   const {status,options,mappings}=useCatalog("PUZZLE_KEYCAP");
   const rules=options?.keycapRules;
-  const [name,setWord]=useState("GIFT"),[chosenFont,setFont]=useState(fonts[0]),[chosenSize,setSize]=useState(30);
-  const [chosenStyles,setBodyStyles]=useState<("smooth"|"bubbly"|undefined)[]>([]);
+  const [name,setWord]=useState(initialTemplate?.settings.text??"GIFT"),[chosenFont,setFont]=useState(initialTemplate?.settings.font??fonts[0]),[chosenSize,setSize]=useState(initialTemplate?.settings.size??30);
+  const [chosenStyles,setBodyStyles]=useState<("smooth"|"bubbly"|undefined)[]>(()=>initialTemplate?.bodyStyles.slice()??[]);
   const [aiDraftLogId,setAiDraftLogId]=useState<string>();
   const maxLength=Math.min(8,Math.max(1,rules?.maxLength??8));
   const word=isPuzzleText(name,maxLength)?name:"";
@@ -43,7 +44,7 @@ export function PuzzleMaker(){
   const bodyStyles=useMemo(()=>resolvePuzzleCasings(chosenStyles,styleChoices[0][0]),[chosenStyles,styleChoices]);
   const availableMappings=mappings?.filter(mapping=>mapping.variantKey===`KEYCAP_${word.length}`);
   const [colorTarget,setColorTarget]=useState("key-0-cap");
-  const [colors,setColors]=useState<Record<string,string>>({}),[selectedIndex,setSelected]=useState(0);
+  const [colors,setColors]=useState<Record<string,string>>(()=>({...initialTemplate?.colors})),[selectedIndex,setSelected]=useState(0);
   const selected=Math.min(selectedIndex,Math.max(0,word.length-1));
   const bodyStyle=bodyStyles[selected]||"smooth";
   const [view,setView]=useState(defaultView),[result,setResult]=useState<{key:string;model:Model}|null>(null);
