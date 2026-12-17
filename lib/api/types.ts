@@ -48,6 +48,8 @@ export type ApprovedDesign = {
 };
 export type PublicDesign = {
   designCode: string;
+  modelPreviewPath?: string | null;
+  previewPath?: string | null;
   category?: Category;
   status?: string;
   approvedAt?: string;

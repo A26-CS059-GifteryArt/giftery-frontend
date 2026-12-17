@@ -1,10 +1,24 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { test } from "node:test";
-import { ApiError, createApiClient } from "../lib/api/client.mjs";
+import { ApiError, createApiClient, designPreviewUrl } from "../lib/api/client.mjs";
 import { clickerApprovalSpec, uvApprovalSpec } from "../lib/fidget/approval-spec.mjs";
 import { uvRegistration } from "../lib/fidget/uv-registration.mjs";
 import { admin, artwork, catalogServer, draft, draftResult, mappings, options, unauthorized } from "./fixtures/catalog-api.mjs";
+
+test("saved preview paths resolve against the backend origin, not the frontend or /api/v1 twice", () => {
+  const base = "http://localhost:5000/api/v1/";
+  for (const code of ["GFT-AAAAA2", "GFT-AAAAA3"]) {
+    for (const asset of ["preview", "preview-model"]) {
+      const path = `/api/v1/designs/${code}/${asset}`;
+      assert.equal(designPreviewUrl(path, base), `http://localhost:5000${path}`);
+    }
+  }
+  for (const path of [null, undefined, "", " ", "https://elsewhere.test/model", "//elsewhere.test/model", "javascript:alert(1)"]) {
+    assert.equal(designPreviewUrl(path, base), null);
+  }
+  assert.equal(designPreviewUrl("/api/v1/designs/GFT-AAAAA2/preview", "not a URL"), null);
+});
 
 test("catalog requests use the /api/v1 base and return category-filtered mappings", async t => {
   const api = await fixtureClient(t);
