@@ -92,6 +92,17 @@ export function Header() {
             )}
           </div>
           <Link
+            className={path === "/template" ? "active" : ""}
+            aria-current={path === "/template" ? "page" : undefined}
+            href="/template"
+            onClick={() => {
+              setProducts(false);
+              setOpen(false);
+            }}
+          >
+            Template
+          </Link>
+          <Link
             className={path === "/tentang" ? "active" : ""}
             href="/tentang"
             onClick={() => setOpen(false)}
