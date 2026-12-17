@@ -1,3 +1,7 @@
+@font-face{font-family:"Giftery Sans";src:url('/fidget-runtime/fonts/sans.ttf') format('truetype');font-weight:900;font-display:block}
+@font-face{font-family:"Giftery Serif";src:url('/fidget-runtime/fonts/serif.ttf') format('truetype');font-weight:900;font-display:block}
+@font-face{font-family:"Giftery Mono";src:url('/fidget-runtime/fonts/mono.ttf') format('truetype');font-weight:900;font-display:block}
+@font-face{font-family:"Giftery Rounded";src:url('/fidget-runtime/fonts/rounded.ttf') format('truetype');font-weight:100 900;font-display:block}
 .layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:start}
 .receipt{max-width:720px}
 .receipt h1{overflow-wrap:anywhere}
