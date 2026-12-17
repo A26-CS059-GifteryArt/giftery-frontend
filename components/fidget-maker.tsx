@@ -41,8 +41,8 @@ function loadSettings(value: unknown): Settings {
   return {source:s.source as Settings["source"],text:s.text,font:s.font,split:!!s.split,image:s.image as string|null,imageName:String(s.imageName||"").slice(0,200),strip:!!s.strip,colorCount:Math.round(number("colorCount",2,8)),shape:s.shape as ShapeKind,size:number("size",32,120),border:Math.max(5,number("border",0,10)),relief:number("relief",.4,2.4),fitClearance:number("fitClearance",.1,.6,initialSettings.fitClearance),shellBorder:Math.max(5,number("shellBorder",1.4,10,initialSettings.shellBorder)),wallThickness:Math.max(1.6,number("wallThickness",1.2,3.2,initialSettings.wallThickness)),plateThickness:number("plateThickness",1.6,4,initialSettings.plateThickness),skirtThickness:number("skirtThickness",.8,2,initialSettings.skirtThickness),skirtDepth:number("skirtDepth",1.5,5,initialSettings.skirtDepth),floorThickness:number("floorThickness",1.2,3,initialSettings.floorThickness),switchTolerance:number("switchTolerance",-.15,.4,initialSettings.switchTolerance),stemTolerance:number("stemTolerance",-.08,.25,initialSettings.stemTolerance),switchStructuralMargin:number("switchStructuralMargin",2,6,initialSettings.switchStructuralMargin),minimumSwitchFootprint:number("minimumSwitchFootprint",24,40,initialSettings.minimumSwitchFootprint),hang:!!s.hang,hangAngle:number("hangAngle",0,360),hole:number("hole",3,8)};
 }
 
-export function FidgetMaker() {
-  const [uv,setUv]=useState(false);
+export function FidgetMaker({ initialUv = false }: { initialUv?: boolean }) {
+  const [uv,setUv]=useState(initialUv);
   const {status,options,mappings}=useCatalog("CLICKER_3D");
   const rules=options?.clickerRules;
   const [draft,setSettings]=useState<Omit<Settings,"shape"|"hole">&{shape:ShapeKind|null;hole:number|null}>(initialDraft);
@@ -245,18 +245,25 @@ export function FidgetMaker() {
         {view.switch&&<p className={styles.hint}>Periksa sakelar di tampilan Terpisah atau Potongan.</p>}
         <Toggle label="Tampilkan kisi" checked={view.grid} onChange={v=>setPreview("grid",v)}/>
       </Step>
-      <Step number="06" title="Simpan & unduh">
+      <section className={styles.actionCard} aria-label="Simpan, unduh, dan persetujuan desain">
         {mappings && <CatalogMappings mappings={mappings}/>}
         {ready&&!fitsPlate&&<p className={styles.warning} role="alert">Tutup tombol dan dasar tidak muat bersama pada satu pelat A1. Pilih ukuran lebih kecil atau unduh STL untuk beberapa pelat.</p>}
         {model?.warnings.map(w=><p key={w} className={styles.warning}>{w}</p>)}
         {imageMode&&analysis.status==="error"&&<p className={styles.warning}>Ekspor 3D memerlukan hasil analisis gambar dari server.</p>}
-        <button className={styles.primary} disabled={!canExport||!fitsPlate||exporting} onClick={()=>void exportFile("3mf")}>{exporting?<LoaderCircle size={17} className={styles.spin}/>:<ArrowDownToLine size={17}/>}Unduh 3MF berwarna</button>
-        <div className={styles.exportRow}><button disabled={!canExport||exporting} onClick={()=>void exportFile("stl")}><ArrowDownToLine size={15}/>STL (.zip)</button><button disabled={!ready} onClick={()=>void savePNG()}><ArrowDownToLine size={15}/>Pratinjau PNG</button></div>
-        <p className={styles.hint}>3MF berwarna · STL tutup tombol dan dasar terpisah. Sakelar tidak ikut diekspor.</p>
-        <p className={styles.hint}>Uji cetak untuk memastikan kecocokan sakelar.</p>
-        <div className={styles.saveRow}><button onClick={()=>downloadBlob(JSON.stringify({version:1,settings,colors,fontAsset:fontAsset?.name===settings.font?fontAsset:null},null,2),"giftery-clicker.json","application/json")}>Simpan desain</button><button onClick={()=>designInput.current?.click()}>Muat desain</button></div>
-      </Step>
-      <ApproveDesign spec={spec} model={model} colors={colors} scene={scene} onRecommendUv={openUv}/>
+        {mappings&&<hr className={styles.actionDivider}/>}
+        <ApproveDesign
+          embedded
+          spec={spec}
+          model={model}
+          colors={colors}
+          scene={scene}
+          onRecommendUv={openUv}
+          secondaryAction={<button className={styles.secondary} type="button" disabled={!canExport||!fitsPlate||exporting} onClick={()=>void exportFile("3mf")}>{exporting?<LoaderCircle size={17} className={styles.spin}/>:<ArrowDownToLine size={17}/>}Unduh 3MF berwarna</button>}
+        />
+        <div className={styles.exportRow}><button type="button" disabled={!canExport||exporting} onClick={()=>void exportFile("stl")}><ArrowDownToLine size={15}/>STL (.zip)</button><button type="button" disabled={!ready} onClick={()=>void savePNG()}><ArrowDownToLine size={15}/>Pratinjau PNG</button></div>
+        <p className={styles.hint}>3MF berwarna · STL tutup tombol dan dasar terpisah. Sakelar tidak ikut diekspor. Uji cetak untuk memastikan kecocokan sakelar.</p>
+        <div className={styles.saveRow}><button type="button" onClick={()=>downloadBlob(JSON.stringify({version:1,settings,colors,fontAsset:fontAsset?.name===settings.font?fontAsset:null},null,2),"giftery-clicker.json","application/json")}>Simpan desain</button><button type="button" onClick={()=>designInput.current?.click()}>Muat desain</button></div>
+      </section>
       {notice&&<div className={styles.notice} role="status">{notice}<button aria-label="Tutup pesan" onClick={()=>setNotice("")}>×</button></div>}
       <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setSettings(initialDraft);setColors({});setView(defaultView);setIssue(null);setNotice("");scene.current?.reset();}}>Reset desain</button></div>
     </aside>

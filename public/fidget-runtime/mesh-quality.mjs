@@ -100,14 +100,24 @@ export function sanitizeMesh(mesh){
 }
 export function finalMesh(solid){
   if(solid.status()!=='NoError'||solid.isEmpty()||solid.volume()<=0)fail('hasil CSG');
-  // Geometric error bound is 0.00001 mm, not a target triangle count.
-  const clean=solid.simplify(0.00001);
-  try{
-    if(clean.status()!=='NoError'||clean.isEmpty())fail('simplification CSG');
-    const mesh=clean.getMesh(),positions=new Float32Array(mesh.numVert*3);
-    for(let i=0;i<mesh.numVert;i++)positions.set(mesh.vertProperties.subarray(i*mesh.numProp,i*mesh.numProp+3),i*3);
-    return sanitizeMesh({positions,indices:new Uint32Array(mesh.triVerts)});
-  }finally{clean.delete();}
+  // Geometric error bound starts at 0.00001 mm; fall back up to 0.001 mm
+  // (still far below FDM tolerances) so Manifold collapses degenerate Float32
+  // slivers internally while preserving watertightness.
+  let lastError;
+  for(const tolerance of [0.00001,0.0002,0.001]){
+    const clean=solid.simplify(tolerance);
+    try{
+      if(clean.status()!=='NoError'||clean.isEmpty())fail('simplification CSG');
+      const mesh=clean.getMesh(),positions=new Float32Array(mesh.numVert*3);
+      for(let i=0;i<mesh.numVert;i++)positions.set(mesh.vertProperties.subarray(i*mesh.numProp,i*mesh.numProp+3),i*3);
+      return sanitizeMesh({positions,indices:new Uint32Array(mesh.triVerts)});
+    }catch(error){
+      lastError=error;
+    }finally{
+      clean.delete();
+    }
+  }
+  throw lastError;
 }
 export function validateModel(model){
   const cap=validateMesh(model.cap),housing=validateMesh(model.housing),ids=new Set();let capVolume=0,housingVolume=0;

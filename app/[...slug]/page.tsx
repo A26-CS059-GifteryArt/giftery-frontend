@@ -4,7 +4,6 @@ import { ArrowUpRight, ArrowLeft } from "lucide-react";
 import {
   PageIntro,
   ProductCards,
-  ClosingCTA,
   FAQ,
   KeyArt,
   DemoNotice,
@@ -21,7 +20,8 @@ import ProductVisual from "@/components/product-visual";
 import { DesignReceipt } from "@/components/design-receipt";
 import { isDesignCode } from "@/lib/api/client.mjs";
 const studios = {
-  "generator/fidget-clicker": { studio: "clicker", title: "Fidget Clicker" },
+  "generator/fidget-clicker": { studio: "clicker", title: "Fidget Clicker 3D" },
+  "generator/clicker-2d": { studio: "clicker-uv", title: "Fidget Clicker 2D (UV)" },
   "generator/puzzle-keycap": { studio: "puzzle", title: "Puzzle Keycap" },
   "generator/keychain-uv": { studio: "keychain", title: "Gantungan Kunci UV" },
 } as const;
@@ -348,9 +348,6 @@ export default async function Page({
       </>
     );
   return (
-    <>
-      <div className={`container page-content${path.startsWith("generator/") ? " studio-page" : ""}`}>{content}</div>
-      {["generator", "tentang"].includes(path) && <ClosingCTA />}
-    </>
+    <div className={`container page-content${path.startsWith("generator/") ? " studio-page" : ""}`}>{content}</div>
   );
 }

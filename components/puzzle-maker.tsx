@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Minus, Plus, RotateCcw, LoaderCircle } from "lucide-react";
+import { ArrowDownToLine, ChevronDown, Minus, Plus, RotateCcw, LoaderCircle } from "lucide-react";
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
 import { downloadBlob, fonts, rasterize } from "@/lib/fidget/artwork";
 import { resolvePuzzleCasings } from "@/lib/fidget/catalog-geometry.mjs";
@@ -164,16 +164,22 @@ export function PuzzleMaker(){
         <p className={styles.hint}>Pilih Terpisah untuk memeriksa sakelar.</p>
         <label className={styles.toggle}><input role="switch" type="checkbox" checked={view.grid} onChange={e=>setView(v=>({...v,grid:e.target.checked}))}/><span>Tampilkan kisi</span><small>{view.grid?"Aktif":"Nonaktif"}</small></label>
       </Section>
-      <Section number="05" title="Simpan & unduh">
+      <section className={styles.actionCard} aria-label="Simpan, unduh, dan persetujuan desain">
         {availableMappings ? <CatalogMappings mappings={availableMappings}/> : <p className={styles.label}>Harga demo <span>{rupiah(word.length*12000)}</span></p>}
         {ready&&!fits&&<p role="alert" className={styles.warning}>Rangkaian melebihi pelat A1. Pilih ukuran lebih kecil atau kurangi huruf.</p>}
-        <button className={styles.primary} disabled={!ready||!fits||exporting} onClick={()=>void exportFile("3mf")}>{exporting?"Menyiapkan…":"Unduh 3MF berwarna"}</button>
-        <div className={styles.exportRow}><button disabled={!ready||!fits||exporting} onClick={()=>void exportFile("stl")}>STL (.zip)</button><button disabled={!ready} onClick={async()=>{const blob=await scene.current?.png();if(blob)downloadBlob(blob,"giftery-puzzle.png","image/png");}}>Pratinjau PNG</button></div>
-        <button className={styles.linkButton} disabled={!ready} onClick={saveDesign}>Simpan desain (.json)</button>
-        <button className={styles.linkButton} disabled={status==="loading"} onClick={()=>designInput.current?.click()}>Muat desain (.json)</button>
+        <hr className={styles.actionDivider}/>
+        <ApproveDesign
+          embedded
+          spec={spec&&fits?{...spec,aiDraftLogId}:null}
+          model={model}
+          colors={colors}
+          scene={scene}
+          secondaryAction={<button className={styles.secondary} type="button" disabled={!ready||!fits||exporting} onClick={()=>void exportFile("3mf")}>{exporting?<LoaderCircle size={17} className={styles.spin}/>:<ArrowDownToLine size={17}/>}{exporting?"Menyiapkan…":"Unduh 3MF berwarna"}</button>}
+        />
+        <div className={styles.exportRow}><button type="button" disabled={!ready||!fits||exporting} onClick={()=>void exportFile("stl")}><ArrowDownToLine size={15}/>STL (.zip)</button><button type="button" disabled={!ready} onClick={async()=>{const blob=await scene.current?.png();if(blob)downloadBlob(blob,"giftery-puzzle.png","image/png");}}><ArrowDownToLine size={15}/>Pratinjau PNG</button></div>
         <p className={styles.hint}>Tutup tombol terpisah, satu dasar bersama. Uji cetak untuk memastikan kecocokan sakelar.</p>
-      </Section>
-      <ApproveDesign spec={spec&&fits?{...spec,aiDraftLogId}:null} model={model} colors={colors} scene={scene}/>
+        <div className={styles.saveRow}><button type="button" disabled={!ready} onClick={saveDesign}>Simpan desain (.json)</button><button type="button" disabled={status==="loading"} onClick={()=>designInput.current?.click()}>Muat desain (.json)</button></div>
+      </section>
       {notice&&<p role="status" className={styles.warning}>{notice}</p>}
       <div className={styles.panelFoot}><span>Diproses di browser kamu.</span><button onClick={()=>{setBodyStyles([]);setWord("GIFT");setFont(fonts[0]);setSize(30);setColors({});setSelected(0);setView(defaultView);setAiDraftLogId(undefined);setNotice("");}}>Reset desain</button></div>
     </aside>

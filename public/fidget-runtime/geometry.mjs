@@ -317,16 +317,29 @@ export async function buildModel(raster, s) {
   const allCap = [cap];
   const inlayCutters = [];
   const inlayDepth = Math.min(0.8, capHeight / 3);
+  const cleanInlayShape = (shape) => {
+    if (shape.isEmpty()) return null;
+    // Remove sub-nozzle anti-aliasing slivers (< ~0.12 mm) and 2D diagonal
+    // corner pinches that extrude into non-manifold 3D shared edges.
+    const opened = shape.offset(-0.06, 'Round', 2, 12).offset(0.06, 'Round', 2, 12);
+    if (opened.isEmpty()) return null;
+    const kept = opened.decompose().filter(piece => piece.area() >= 0.05);
+    return kept.length ? CS.union(kept) : null;
+  };
   for (const r of regions) {
     // The image's primary material already is the cap. Only contrasting colors
     // need inlays; carving the primary color back out creates redundant seams.
     if (s.source === 'image' && r.color === capColor) continue;
-    const detail = r.shape.intersect(shapedCap.top).extrude(inlayDepth).translate([0, 0, capBottom + capHeight - inlayDepth]).intersect(allCap[0]);
+    const clipped = s.source === 'image'
+      ? cleanInlayShape(r.shape.intersect(shapedCap.top))
+      : r.shape.intersect(shapedCap.top);
+    if (!clipped || clipped.isEmpty()) continue;
+    const detail = clipped.extrude(inlayDepth).translate([0, 0, capBottom + capHeight - inlayDepth]).intersect(allCap[0]);
     if (detail.isEmpty()) continue;
     // Cut through the top, rather than subtracting a clipped, coplanar detail.
     // Coincident top faces otherwise leave microscopic sealed slivers after
     // CSG/Float32 conversion, particularly on traced image boundaries.
-    inlayCutters.push(r.shape.intersect(shapedCap.top).extrude(inlayDepth + .1)
+    inlayCutters.push(clipped.extrude(inlayDepth + .1)
       .translate([0, 0, capBottom + capHeight - inlayDepth]));
     parts.push({ ...serialize(detail), id: r.id, color: r.color, group: 'cap' });
   }

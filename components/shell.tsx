@@ -60,7 +60,16 @@ export function Header() {
                     setOpen(false);
                   }}
                 >
-                  Fidget Clicker
+                  Fidget Clicker 3D
+                </Link>
+                <Link
+                  href="/generator/clicker-2d"
+                  onClick={() => {
+                    setProducts(false);
+                    setOpen(false);
+                  }}
+                >
+                  Fidget Clicker 2D (UV)
                 </Link>
                 <Link
                   href="/generator/puzzle-keycap"
@@ -70,6 +79,15 @@ export function Header() {
                   }}
                 >
                   Puzzle Keycap
+                </Link>
+                <Link
+                  href="/generator/keychain-uv"
+                  onClick={() => {
+                    setProducts(false);
+                    setOpen(false);
+                  }}
+                >
+                  Gantungan Kunci UV
                 </Link>
               </div>
             )}
@@ -148,8 +166,10 @@ export function Footer() {
         </div>
         <div>
           <h4>JELAJAHI</h4>
-          <Link href="/generator/fidget-clicker">Fidget Clicker</Link>
+          <Link href="/generator/fidget-clicker">Fidget Clicker 3D</Link>
+          <Link href="/generator/clicker-2d">Fidget Clicker 2D (UV)</Link>
           <Link href="/generator/puzzle-keycap">Puzzle Keycap</Link>
+          <Link href="/generator/keychain-uv">Gantungan Kunci UV</Link>
           <Link href="/tentang">Tentang GifteryArt</Link>
         </div>
         <div>

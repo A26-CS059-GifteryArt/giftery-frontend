@@ -21,8 +21,11 @@ const FidgetMaker = dynamic(() => import("./fidget-maker").then(module => module
 
 const KeychainMaker = dynamic(() => import("./keychain-maker").then(module => module.KeychainMaker));
 
-export function EditorPreview({ studio }: { studio: "puzzle" | "clicker" | "keychain" }) {
-  return studio === "puzzle" ? <PuzzleMaker /> : studio === "keychain" ? <KeychainMaker /> : <FidgetMaker />;
+export function EditorPreview({ studio }: { studio: "puzzle" | "clicker" | "clicker-uv" | "keychain" }) {
+  if (studio === "puzzle") return <PuzzleMaker />;
+  if (studio === "keychain") return <KeychainMaker />;
+  if (studio === "clicker-uv") return <FidgetMaker initialUv />;
+  return <FidgetMaker />;
 }
 
 export function Dashboard() {

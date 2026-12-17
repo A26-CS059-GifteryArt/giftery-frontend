@@ -1,13 +1,13 @@
 # Giftery Art — Frontend Web Application (`A26-CS059`)
 
-Aplikasi web antarmuka pelanggan, studio konfigurasi 3D/UV interaktif, dan Dashboard Admin/Operator produksi untuk UMKM **Giftery Art** (Capstone Project Asah 2026 — Tim `A26-CS059`).
+Aplikasi web antarmuka pelanggan dan studio konfigurasi 3D/UV interaktif untuk UMKM **Giftery Art** (Capstone Project Asah 2026 — Tim `A26-CS059`). Untuk Dashboard Admin/Operator produksi berada pada aplikasi terpisah di [giftery-dashboard](../giftery-dashboard/README.md).
 
 ---
 
 ## Daftar Isi
 
 - [Stack Teknologi](#stack-teknologi)
-- [Rencana Struktur Direktori](#rencana-struktur-direktori)
+- [Struktur Direktori](#struktur-direktori)
 - [Menjalankan di Lokal](#menjalankan-di-lokal)
 - [Variabel Lingkungan (`.env.local`)](#variabel-lingkungan-envlocal)
 - [CI/CD (GitHub Actions)](#cicd-github-actions)
@@ -28,39 +28,37 @@ Aplikasi web antarmuka pelanggan, studio konfigurasi 3D/UV interaktif, dan Dashb
 
 ---
 
-## Rencana Struktur Direktori
+## Struktur Direktori
 
 ```text
 frontend/
 ├── app/
 │   ├── page.tsx                        # Landing page & showcase 3D
-│   ├── generator/
-│   │   ├── page.tsx                    # Hub pilihan 3 kategori produk
-│   │   ├── puzzle-keycap/page.tsx      # Konfigurator Puzzle Keycap + Asisten AI
-│   │   ├── fidget-clicker/page.tsx     # Konfigurator Clicker 3D & Clicker 2D (UV)
-│   │   └── keychain-uv/page.tsx        # Konfigurator Gantungan Kunci UV
-│   ├── desain/[code]/page.tsx          # Halaman hasil persetujuan (Kode Desain + Shopee)
-│   ├── admin/
-│   │   ├── login/page.tsx              # Login Admin & Operator
-│   │   ├── page.tsx                    # Daftar desain & pencarian cepat Kode Desain
-│   │   ├── designs/[code]/page.tsx     # Rincian komponen, overlay UV & unduh berkas cetak
-│   │   └── shopee-mappings/page.tsx    # Kelola varian, harga & tautan Shopee
-│   └── (public-pages)/                 # tentang, bantuan, cara-pesan, privasi, ketentuan
+│   └── [...slug]/page.tsx              # Rute publik: /generator, /generator/puzzle-keycap,
+│                                       # /generator/fidget-clicker, /generator/clicker-2d,
+│                                       # /generator/keychain-uv, /desain/[code], & halaman info
 ├── components/
-│   ├── studio/                         # Komponen bersama studio (sidebar, approval modal, AI drawer)
-│   ├── fidget/                         # Viewport 3D Three.js, color picker, canvas alignment UV
-│   ├── admin/                          # Tabel komponen, overlay viewer, review form
-│   ├── fidget-maker.tsx                # Logika & UI Clicker 3D/2D
+│   ├── fidget/                         # Komponen studio bersama: scene.tsx, uv-studio.tsx,
+│   │                                   # approve-design.tsx, color-picker.tsx, catalog.tsx,
+│   │                                   # artwork-analysis.tsx, keycap-assistant.tsx, maker.module.css
+│   ├── product-visual.tsx              # Showcase & thumbnail 3D kartu kategori (/generator)
+│   ├── uv-product-scene.tsx            # Scene 3D Three.js thumbnail Clicker 2D UV & Keychain UV
+│   ├── design-receipt.tsx              # Halaman ringkasan desain terkunci (/desain/[code])
+│   ├── fidget-maker.tsx                # Logika & UI Fidget Clicker 3D serta Clicker 2D (UV)
 │   ├── puzzle-maker.tsx                # Logika & UI Puzzle Keycap
 │   └── keychain-maker.tsx              # Logika & UI Gantungan Kunci UV
 ├── lib/
 │   ├── api/                            # Typed HTTP client ke Backend (/api/v1)
 │   └── fidget/                         # Types & helper artwork/koordinat UV
 ├── public/
-│   └── fidget-runtime/                 # Web Worker Manifold-3D WASM & font TTF
+│   └── fidget-runtime/                 # Web Worker Manifold-3D WASM, pembersihan inlay gambar
+│                                       # (geometry.mjs), simplifikasi mesh watertight
+│                                       # (mesh-quality.mjs), & font TTF
 └── tests/
-    └── fidget-geometry.test.mjs        # Uji regresi geometri 3D & ekspor 3MF/STL
+    └── *.test.mjs                      # Uji regresi geometri 3D, ekspor 3MF/STL, UV, & katalog
 ```
+
+> Dashboard Admin/Operator (`/admin/*`) dikelola pada direktori terpisah [`giftery-dashboard/`](../giftery-dashboard/README.md).
 
 ---
 

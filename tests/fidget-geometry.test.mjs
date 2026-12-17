@@ -376,3 +376,30 @@ test('point-touching artwork surfaces retain manifold vertex fans through sanita
   assert.throws(()=>validateMesh({...cap,indices:cap.indices.slice(3)}),/Mesh tidak valid/,'open surfaces are still rejected');
   assert.throws(()=>finalMesh(M.cube([1,1,1]).add(M.cube([1,1,1]).translate([1,1,0]))),/Mesh tidak valid/,'ambiguous shared edges are not silently repaired');
 });
+
+test('anti-aliased multi-color image with extra colorCount exports watertight 3MF', async () => {
+  const { validateModel } = await import('../public/fidget-runtime/mesh-quality.mjs');
+  const antiAliased = raster((x, y) => {
+    if (x < 6 || x >= 114 || y < 6 || y >= 64) return [0, 0, 0, 0];
+    const dx = x - 60, dy = y - 35, dist = Math.hypot(dx, dy);
+    if (Math.abs(dist - 20) < 1.1) return [210, 120, 120, 255];
+    if (dist < 20) {
+      const diag = Math.abs((x - 60) - (y - 35));
+      if (diag < 1.2) return [120, 90, 90, 255];
+      return (x < 60) === (y < 35) ? [30, 30, 30, 255] : [250, 250, 250, 255];
+    }
+    return [180, 30, 30, 255];
+  });
+  const m = await buildModel(antiAliased, {
+    ...settings,
+    source: 'image',
+    strip: true,
+    colorCount: 4,
+    shape: 'square',
+    size: 62,
+  });
+  validateModel(m);
+  solid(m.cap, 'antialiased cap');
+  solid(m.housing, 'antialiased housing');
+  assert(exportModel(m, {}, '3mf').length > 0);
+});

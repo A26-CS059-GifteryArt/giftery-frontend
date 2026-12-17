@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, createApiClient } from "@/lib/api/client.mjs";
 import type { DesignSpec, ErrorDetail } from "@/lib/api/types";
@@ -37,9 +37,11 @@ type Props={
   scene: RefObject<SceneHandle|null>;
   singleSolid?: boolean;
   onRecommendUv?: () => void;
+  embedded?: boolean;
+  secondaryAction?: ReactNode;
 };
 
-export function ApproveDesign({spec,model,colors,scene,singleSolid=false,onRecommendUv}:Props) {
+export function ApproveDesign({spec,model,colors,scene,singleSolid=false,onRecommendUv,embedded=false,secondaryAction}:Props) {
   const router=useRouter();
   const current=useRef<AbortController|null>(null);
   const revision=JSON.stringify(spec);
@@ -96,9 +98,12 @@ export function ApproveDesign({spec,model,colors,scene,singleSolid=false,onRecom
     }
   }
 
-  return <section className={styles.stepContent} aria-label="Persetujuan desain">
+  return <section className={embedded?styles.approveEmbedded:styles.stepContent} aria-label="Persetujuan desain">
     <p className={styles.hint}>Tinjau spesifikasi, varian, dan harga sebelum menyetujui. Desain yang sudah disetujui tidak dapat diubah.</p>
-    <button className={styles.primary} type="button" disabled={!spec||!model||!!phase} onClick={()=>void approve()}>Setujui Desain</button>
+    <div className={styles.actionGroup}>
+      <button className={styles.primary} type="button" disabled={!spec||!model||!!phase} onClick={()=>void approve()}>Setujui Desain</button>
+      {secondaryAction}
+    </div>
     {phase&&<p className={styles.hint} role="status">{phase}</p>}
     {error&&<div className={`${styles.warning} ${styles.approvalError}`} role="alert">
       <p>{error.message}</p>

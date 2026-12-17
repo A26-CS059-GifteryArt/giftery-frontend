@@ -71,3 +71,9 @@
 .uvReference canvas{display:block;width:100%;max-width:260px;height:auto;border:1px solid var(--line);margin:auto}
 .analysisColors{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .analysisColors span{width:17px;height:17px;border:1px solid #142d4630;border-radius:50%}
+.actionCard{border:1px solid #dbe5f2;border-radius:16px;background:#fffdf8;padding:18px 16px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.actionDivider{height:1px;border:0;background:#edf0f3;margin:0}
+.actionGroup{display:flex;flex-direction:column;gap:10px}
+.approveEmbedded{display:flex;flex-direction:column;gap:12px;min-width:0}
+.secondary{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #cddaf0;border-radius:14px;background:#fff;color:var(--ink);padding:12px 14px;font-size:15px!important;font-weight:600!important;min-height:48px}
+.secondary:hover{background:#eef4ff;border-color:#8caef0;color:#2458d1}

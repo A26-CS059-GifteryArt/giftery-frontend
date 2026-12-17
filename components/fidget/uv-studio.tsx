@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ImagePlus, Minus, Plus, RotateCcw } from "lucide-react";
+import { ArrowDownToLine, ImagePlus, Minus, Plus, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import { uvApprovalSpec } from "@/lib/fidget/approval-spec.mjs";
 import { keychainBase } from "@/lib/fidget/keychain-base.mjs";
@@ -172,18 +172,22 @@ export function UvStudio({category,artwork,setArtwork,analysis,onBack}:Props) {
           </label>)}
           {textureState?.placement&&!textureState.placement.fits&&<p className={styles.warning} role="alert">Gambar melewati batas area cetak. Atur ulang posisi atau skala.</p>}
           {textureState?.placement&&textureState.placement.dpi<registration.dpi&&<p className={styles.warning} role="status">Resolusi gambar pada ukuran ini sekitar {Math.floor(textureState.placement.dpi)} DPI, di bawah target {registration.dpi} DPI.</p>}
-          <button className={styles.primary} type="button" disabled={!image} onClick={()=>downloadBlob(JSON.stringify({
-            category,baseColorHex:baseColor,uvRegistration:registration,
-            ...(analysis.status==="ready"?{uploadToken:analysis.data.uploadToken}:{}),
-            image:artwork.image,imageName:artwork.name,removeWhiteBg:artwork.strip,
-          },null,2),"giftery-uv.json","application/json")}>Simpan desain UV</button>
         </>}
-        {mappings&&<CatalogMappings mappings={mappings}/>}
-        <ApproveDesign
-          spec={registration&&textureState?.placement?.fits&&analysis.status==="ready"?
-            uvApprovalSpec(category,baseColor,registration,analysis.data.uploadToken,artwork.strip):null}
-          model={studioBase?.model??null} colors={colors} scene={scene} singleSolid={isKeychain}
-        />
+        <section className={styles.actionCard} aria-label="Simpan dan persetujuan desain">
+          {mappings&&<CatalogMappings mappings={mappings}/>}
+          {mappings&&<hr className={styles.actionDivider}/>}
+          <ApproveDesign
+            embedded
+            spec={registration&&textureState?.placement?.fits&&analysis.status==="ready"?
+              uvApprovalSpec(category,baseColor,registration,analysis.data.uploadToken,artwork.strip):null}
+            model={studioBase?.model??null} colors={colors} scene={scene} singleSolid={isKeychain}
+            secondaryAction={registration?<button className={styles.secondary} type="button" disabled={!image} onClick={()=>downloadBlob(JSON.stringify({
+              category,baseColorHex:baseColor,uvRegistration:registration,
+              ...(analysis.status==="ready"?{uploadToken:analysis.data.uploadToken}:{}),
+              image:artwork.image,imageName:artwork.name,removeWhiteBg:artwork.strip,
+            },null,2),"giftery-uv.json","application/json")}><ArrowDownToLine size={16}/>Simpan desain UV</button>:undefined}
+          />
+        </section>
       </div>
     </aside>
     <input ref={upload} type="file" accept=".png,.jpg,.jpeg,.webp,.svg" hidden onChange={e=>{void imageFile(e.target.files?.[0]);e.target.value="";}}/>

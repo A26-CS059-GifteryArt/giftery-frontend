@@ -30,10 +30,10 @@ Dokumen ini merinci perilaku antarmuka, validasi, dan kriteria penerimaan untuk 
 
 ## 2. Alur Clicker 3D & Pengalihan Otomatis ke Clicker 2D (UV)
 
-**Rute**: `/generator/fidget-clicker`
+**Rute**: `/generator/fidget-clicker` & `/generator/clicker-2d`
 
 ### Langkah Pelanggan
-1. Pelanggan memilih mode awal: **Teks** atau **Gambar**.
+1. Pelanggan memilih mode awal di `/generator/fidget-clicker` (**Teks** atau **Gambar**), atau langsung membuka studio Clicker 2D (UV) melalui rute `/generator/clicker-2d`.
 2. **Mode Gambar**:
    - Pelanggan mengunggah file (`PNG`, `JPG`, `WEBP`, `SVG`, maks. `5 MB`).
    - Frontend mengunggah gambar ke `POST /api/v1/uploads/artwork`.
@@ -69,10 +69,10 @@ Dokumen ini merinci perilaku antarmuka, validasi, dan kriteria penerimaan untuk 
 
 ## 4. Alur Persetujuan Desain, Kode Desain & Tautan Shopee
 
-**Rute**: Modal konfirmasi di studio → `/desain/[code]`
+**Rute**: Kartu aksi terpadu di bagian bawah panel studio → `/desain/[code]`
 
 ### Langkah Pelanggan
-1. Di panel **Persetujuan**, pelanggan melihat ringkasan spesifikasi komponen, estimasi varian & harga, serta peringatan bahwa desain final bersifat tetap setelah disetujui.
+1. Di kartu aksi **Simpan, unduh, & persetujuan** pada bagian bawah panel studio (satu kartu bersama dengan tombol `Unduh 3MF berwarna` / `Simpan desain UV`), pelanggan melihat ringkasan spesifikasi komponen, estimasi varian & harga, serta peringatan bahwa desain final bersifat tetap setelah disetujui.
 2. Setelah `POST /api/v1/designs/approve` mengembalikan `201 Created`, pelanggan diarahkan ke `/desain/GFT-XXXXXX`.
 3. Halaman menampilkan:
    - **Kode Desain (`GFT-XXXXXX`)** besar dengan tombol **Salin Kode**.
@@ -87,18 +87,20 @@ Dokumen ini merinci perilaku antarmuka, validasi, dan kriteria penerimaan untuk 
 
 ## 5. Alur Dashboard Admin & Operator Produksi
 
-**Rute**: `/admin/login`, `/admin`, `/admin/designs/[code]`, `/admin/shopee-mappings`
+**Rute** (pada aplikasi terpisah `giftery-dashboard`): `/admin/login`, `/admin`, `/admin/designs/[code]`, `/admin/shopee-mappings`
 
 ### Langkah Admin / Operator
 1. **Login**: Masuk melalui `/admin/login` menggunakan email & password; token JWT disimpan di state/storage aman sesi.
-2. **Pencarian Kode Desain**:
+2. **Pencarian Kode Desain & Pratinjau Cepat (`/admin`)**:
    - Admin memasukkan kode dari catatan pesanan Shopee (mis. `GFT-A8K92M`) pada kolom pencarian di `/admin` atau membuka `/admin/designs/GFT-A8K92M`.
+   - Setiap baris pada tabel desain memiliki **dropdown pratinjau cepat** yang menampilkan pratinjau tampak atas model `.3mf` beserta daftar warna filamen AMS unik desain tersebut.
    - Jika kode **tidak dikenal**, sistem tidak menampilkan data desain apa pun dan menampilkan pesan *"Kode desain tidak ditemukan. Pastikan kode dari catatan pesanan Shopee benar."*
 3. **Halaman Rincian Produksi (`/admin/designs/[code]`)**:
+   - **Pratinjau 3D Interaktif**: Memuat model `.3mf` di browser (putar, zoom, reset kamera, pilih tampilan **Disatukan / Terpisah**, sudut **Perspektif / Atas / Bawah**, dengan fallback `PREVIEW_PNG`).
    - **Info Ringkas**: Kode desain, kategori, tanggal disetujui, status review operator, dan info varian Shopee.
    - **Daftar Filamen AMS (Slot 1–4)**: Menampilkan warna hex & nama filamen untuk persiapan Bambu Studio.
    - **Tabel Spesifikasi Per Komponen**: Urutan huruf keycap (karakter, font, warna huruf, warna body, base) atau komponen base/hang tab/UV.
-   - **Panel Verifikasi Base 3D & Gambar UV** (khusus `CLICKER_2D_UV` & `KEYCHAIN_UV`): Menampilkan gambar `ALIGNMENT_OVERLAY` serta parameter koordinat `mm` (`offsetXMm`, `offsetYMm`, `scale`, `rotationDeg`, `dpi`).
+   - **Panel Penyelarasan UV** (hanya ditampilkan apabila desain memiliki `ALIGNMENT_OVERLAY` atau `uvRegistration`): Menampilkan gambar `ALIGNMENT_OVERLAY` serta parameter koordinat `mm` (`offsetXMm`, `offsetYMm`, `scale`, `rotationDeg`, `dpi`). Untuk desain tanpa data penyelarasan UV, kartu ini disembunyikan dan panel **Review operator** naik ke bagian atas kolom kanan.
    - **Unduh Berkas Produksi**: Tombol unduh `.3mf`, `.stl` (jika ada), `UV_IMAGE`, `ALIGNMENT_OVERLAY`, dan `PREVIEW_PNG` melalui endpoint download terproteksi.
    - **Panel Pemeriksaan Operator**: Memperbarui `reviewStatus` (`VERIFIED_DIGITAL`, `VERIFIED_PHYSICAL`, `NEEDS_CLARIFICATION`, `PRINTED`), `digitalCheckPassed`, `physicalTestStatus`, dan `notes`.
 4. **Manajemen Pemetaan Shopee (`/admin/shopee-mappings`)**:

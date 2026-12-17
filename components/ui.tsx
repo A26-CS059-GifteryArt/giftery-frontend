@@ -64,11 +64,28 @@ export function ProductCards() {
         </div>
         <div className="product-info">
           <div>
-            <h3>Fidget Clicker</h3>
-            <p>Satu switch untuk diklik, dengan tampilan personal.</p>
+            <h3>Fidget Clicker 3D</h3>
+            <p>Satu switch MX dengan cetak 3D warna filamen (maks. 4 warna).</p>
           </div>
           <span className="price">
             Rp 35.000<small>Harga sementara</small>
+          </span>
+        </div>
+      </Link>
+      <Link className="product-card" href="/generator/clicker-2d">
+        <div className="product-image mint">
+          <ProductVisual variant="clicker-uv" />
+          <span className="product-arrow">
+            <ArrowUpRight size={23} />
+          </span>
+        </div>
+        <div className="product-info">
+          <div>
+            <h3>Fidget Clicker 2D (UV)</h3>
+            <p>Satu switch MX dengan cetak UV full-color untuk gambar lebih dari 4 warna.</p>
+          </div>
+          <span className="price">
+            Rp 38.000<small>Harga sementara</small>
           </span>
         </div>
       </Link>
@@ -90,9 +107,20 @@ export function ProductCards() {
         </div>
       </Link>
       <Link className="product-card" href="/generator/keychain-uv">
+        <div className="product-image peach">
+          <ProductVisual variant="keychain-uv" />
+          <span className="product-arrow">
+            <ArrowUpRight size={23} />
+          </span>
+        </div>
         <div className="product-info">
-          <div><h3>Gantungan Kunci UV</h3><p>Atur posisi gambar berwarna pada gantungan kunci.</p></div>
-          <ArrowUpRight size={23}/>
+          <div>
+            <h3>Gantungan Kunci UV</h3>
+            <p>Atur posisi gambar full-color pada base 3D gantungan kunci.</p>
+          </div>
+          <span className="price">
+            Rp 24.000<small>Harga sementara</small>
+          </span>
         </div>
       </Link>
     </div>
