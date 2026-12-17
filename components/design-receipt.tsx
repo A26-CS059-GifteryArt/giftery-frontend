@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { CopyCode } from "@/components/previews";
 import { Eyebrow, PageIntro } from "@/components/ui";
+import ProductVisual from "@/components/product-visual";
 import { ApiError, createApiClient } from "@/lib/api/client.mjs";
 import { rupiah } from "@/lib/demo";
 import type { Category, PublicDesign } from "@/lib/api/types";
@@ -44,6 +45,7 @@ export async function DesignReceipt({code}:{code:string}) {
   ].filter(([,value])=>value!==null);
   return <>
     <div className="breadcrumb"><Link href="/generator"><ArrowLeft size={13}/> Studio</Link><span>/ Detail desain</span></div>
+    <div className={styles.layout}>
     <div className={`detail-info ${styles.receipt}`}>
       <Eyebrow>{design.category&&categories[design.category]||"DETAIL DESAIN"}</Eyebrow>
       <h1>{design.designCode}</h1>
@@ -54,6 +56,19 @@ export async function DesignReceipt({code}:{code:string}) {
         <CopyCode code={design.designCode} demo={false}/>
         {listing&&<a className="button" href={listing} target="_blank" rel="noopener noreferrer">Buka Listing Shopee <ArrowUpRight size={16}/></a>}
       </div>
+    </div>
+    {design.category&&categories[design.category]&&<figure className={styles.preview}>
+      <div className={styles.model}>
+        <ProductVisual
+          single={design.category==="CLICKER_3D"}
+          variant={design.category==="KEYCHAIN_UV"?"keychain-uv":design.category==="CLICKER_2D_UV"?"clicker-uv":"keycap"}
+        />
+      </div>
+      <figcaption>
+        <h2>Preview 3D · contoh</h2>
+        <p>Model contoh {categories[design.category]}, bukan desain yang kamu simpan. Preview desain asli belum tersedia.</p>
+      </figcaption>
+    </figure>}
     </div>
   </>;
 }
