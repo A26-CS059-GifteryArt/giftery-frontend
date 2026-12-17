@@ -10,7 +10,7 @@ export type PuzzleSpec = {
   fontName: string;
   size: string;
   baseColorHex: string;
-  letters: { character: string; textColorHex: string; bodyColorHex: string; casingStyle: "Smooth" | "Bubbly" }[];
+  letters: { character: string; fontName?: string; textColorHex: string; bodyColorHex: string; casingStyle: "Smooth" | "Bubbly" }[];
 };
 export type KeycapDraft = Partial<Omit<PuzzleSpec, "category" | "letters">> & {
   letters?: Partial<PuzzleSpec["letters"][number]>[];
@@ -48,6 +48,7 @@ export type ApprovedDesign = {
 };
 export type PublicDesign = {
   designCode: string;
+  spec?: PuzzleSpec | null;
   modelPreviewPath?: string | null;
   previewPath?: string | null;
   category?: Category;

@@ -2,23 +2,25 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, RotateCcw, RotateCw } from "lucide-react";
+import type { PuzzleSpec } from "@/lib/api/types";
 import styles from "./design-receipt.module.css";
 
 type Runtime = { zoom: (factor: number) => void; rotate: (angle: number) => void; reset: () => void };
 
-export function DesignPreview({ designCode, modelUrl, previewUrl }: {
+export function DesignPreview({ designCode, modelUrl, previewUrl, spec }: {
   designCode: string;
   modelUrl: string | null;
   previewUrl: string | null;
+  spec?: PuzzleSpec | null;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const live = useRef<Runtime | null>(null);
-  const [status, setStatus] = useState(modelUrl ? "loading" : "fallback");
+  const [status, setStatus] = useState(modelUrl || spec?.category === "PUZZLE_KEYCAP" ? "loading" : "fallback");
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
     const element = host.current;
-    if (!element || !modelUrl) return;
+    if (!element || (!modelUrl && spec?.category !== "PUZZLE_KEYCAP")) return;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     let disposed = false;
@@ -26,14 +28,20 @@ export function DesignPreview({ designCode, modelUrl, previewUrl }: {
 
     void (async () => {
       try {
-        const [THREE, { OrbitControls }, { parse3mf, buildThreeMfGroup, disposeThreeGroup }, response] = await Promise.all([
+        const [THREE, { OrbitControls }, { parse3mf, buildThreeMfGroup, disposeThreeGroup }] = await Promise.all([
           import("three"),
           import("three/examples/jsm/controls/OrbitControls.js"),
           import("@/lib/three-mf"),
-          fetch(modelUrl, { credentials: "omit", signal: controller.signal }),
         ]);
-        if (!response.ok) throw new Error("Model tidak dapat dimuat.");
-        const parsed = await parse3mf(await response.arrayBuffer());
+        const parsed = await (async () => {
+          if (!modelUrl) {
+            const { loadPuzzlePreview } = await import("@/lib/fidget/puzzle-preview");
+            return loadPuzzlePreview(spec, controller.signal);
+          }
+          const response = await fetch(modelUrl, { credentials: "omit", signal: controller.signal });
+          if (!response.ok) throw new Error("Model tidak dapat dimuat.");
+          return parse3mf(await response.arrayBuffer());
+        })();
         if (disposed) return;
 
         // Camera, lighting and orbit behavior follow the dashboard's design viewer.
@@ -126,7 +134,7 @@ export function DesignPreview({ designCode, modelUrl, previewUrl }: {
       controller.abort();
       cleanup();
     };
-  }, [designCode, modelUrl]);
+  }, [designCode, modelUrl, spec]);
 
   const imageAvailable = previewUrl && !imageFailed;
   return <figure className={styles.preview} data-preview-state={status}>

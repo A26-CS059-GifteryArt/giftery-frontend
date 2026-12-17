@@ -62,6 +62,7 @@ export async function DesignReceipt({code}:{code:string}) {
       designCode={design.designCode}
       modelUrl={designPreviewUrl(design.modelPreviewPath)}
       previewUrl={designPreviewUrl(design.previewPath)}
+      spec={design.category === "PUZZLE_KEYCAP" ? design.spec : null}
     />
     </div>
   </>;
