@@ -6,14 +6,10 @@ import {
   ArrowRight,
   Copy,
   Check,
-  Plus,
-  Search,
-  Box,
 } from "lucide-react";
 
 import dynamic from "next/dynamic";
 import { DemoNotice, KeyArt, Eyebrow } from "./ui";
-import { designs, rupiah } from "@/lib/demo";
 
 const PuzzleMaker = dynamic(() => import("./puzzle-maker").then(module => module.PuzzleMaker));
 
@@ -28,139 +24,6 @@ export function EditorPreview({ studio }: { studio: "puzzle" | "clicker" | "clic
   return <FidgetMaker />;
 }
 
-export function Dashboard() {
-  const [query, setQuery] = useState("");
-  const [tab, setTab] = useState("semua");
-  const shown = designs.filter(
-    (d) =>
-      (tab === "semua" || d.status === "Draft") &&
-      `${d.name} ${d.code}`.toLowerCase().includes(query.toLowerCase()),
-  );
-  return (
-    <>
-      <div className="dashboard-heading">
-        <div>
-          <Eyebrow>RUANG KECIL KAMU</Eyebrow>
-          <h1>Hai, teman Giftery!</h1>
-          <p>Ide yang kamu simpan. Hadiah yang punya cerita.</p>
-        </div>
-        <Link href="/generator" className="button">
-          Bikin desain baru <Plus size={17} />
-        </Link>
-      </div>
-      <DemoNotice />
-      <div className="dashboard-tabs">
-        {[
-          ["semua", "Semua desain"],
-          ["draft", "Draft"],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            className={tab === id ? "active" : ""}
-            onClick={() => setTab(id)}
-          >
-            {label}
-          </button>
-        ))}
-        <Link href="/akun">
-          Pengaturan akun <ArrowUpRight size={13} />
-        </Link>
-      </div>
-      <div className="dashboard-tools">
-        <h2>
-          Desain tersimpan <span className="count-badge">{shown.length}</span>
-        </h2>
-        <label className="search-wrap">
-          <Search size={15} />
-          <input
-            className="text-input search-input"
-            aria-label="Cari desain"
-            placeholder="Cari nama atau kode desain"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-      </div>
-      <div className="design-grid">
-        {shown.map((d) => (
-          <article className="design-card" key={d.id}>
-            <Link href={`/desain/${d.id}`}>
-              <KeyArt word={d.word} variant={d.variant} />
-            </Link>
-            <div className="design-card-body">
-              <span>{d.type.toUpperCase()}</span>
-              <h3>{d.name}</h3>
-              <p className="design-code">{d.code}</p>
-              <p className="design-price">{rupiah(d.price)}</p>
-              <div className="design-card-bottom">
-                <span
-                  className={`status ${d.status === "Draft" ? "draft" : ""}`}
-                >
-                  {d.status}
-                </span>
-                <Link
-                  className="icon-button"
-                  href={`/desain/${d.id}`}
-                  aria-label={`Lihat ${d.name}`}
-                >
-                  <ArrowUpRight size={16} />
-                </Link>
-              </div>
-            </div>
-          </article>
-        ))}
-        {shown.length === 0 && (
-          <div className="empty-state">
-            Belum ada desain yang cocok. Coba kata lain atau lihat semua desain.
-          </div>
-        )}
-      </div>
-      <section className="orders-section">
-        <div className="dashboard-tools">
-          <h2>Riwayat pesanan</h2>
-          <span className="subtle-note">2 pesanan contoh</span>
-        </div>
-        <div className="order-list">
-          {[
-            {
-              d: designs[0],
-              qty: 2,
-              date: "8 September 2026",
-              status: "Selesai",
-            },
-            {
-              d: designs[2],
-              qty: 1,
-              date: "9 September 2026",
-              status: "Diproses",
-            },
-          ].map(({ d, qty, date, status }, i) => (
-            <Link className="order-row" key={d.id} href={`/desain/${d.id}`}>
-              <div className="order-thumb">
-                <Box size={25} />
-              </div>
-              <div className="order-info">
-                <h3>{d.name}</h3>
-                <p>
-                  DEMO-00{i + 1} · Shopee · {date}
-                </p>
-                <p>
-                  {qty} × {rupiah(d.price)} · {d.code}
-                </p>
-              </div>
-              <div className="order-money">
-                <strong>{rupiah(qty * d.price)}</strong>
-                <span>Subtotal · belum ongkir</span>
-              </div>
-              <span className="status">{status}</span>
-              <ArrowUpRight size={17} />
-            </Link>
-          ))}
-        </div>
-      </section>
-    </>
-  );
-}
 export function LoginPreview() {
   const [message, setMessage] = useState("");
   return (

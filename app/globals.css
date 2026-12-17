@@ -175,12 +175,6 @@ summary:focus-visible {
   gap: 24px;
   align-items: center;
 }
-.account-link {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  font-size: 12px;
-}
 .button {
   display: inline-flex;
   align-items: center;
@@ -223,8 +217,7 @@ summary:focus-visible {
   border-color: white;
   color: var(--blue);
 }
-.menu-toggle,
-.mobile-dashboard {
+.menu-toggle {
   display: none;
 }
 .eyebrow {
@@ -955,11 +948,6 @@ p {
   margin-top: 10px;
   max-width: 280px;
 }
-.subtle-note {
-  font-size: 10px;
-  margin-top: 25px;
-  color: #939ca9;
-}
 .faq-section {
   display: grid;
   grid-template-columns: 1fr 1.5fr;
@@ -1312,194 +1300,6 @@ p {
   color: var(--blue);
   background: #f0f4ff;
 }
-.dashboard-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 50px;
-  margin-bottom: 30px;
-}
-.dashboard-heading h1 {
-  font-size: 35px;
-  letter-spacing: -1.5px;
-}
-.dashboard-heading p {
-  font-size: 12px;
-  margin-top: 10px;
-}
-.dashboard-tabs {
-  display: flex;
-  gap: 25px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 25px;
-}
-.dashboard-tabs button {
-  border: 0;
-  background: none;
-  padding: 15px 0;
-  font-size: 12px;
-  color: #929aa6;
-  border-bottom: 2px solid transparent;
-}
-.dashboard-tabs button.active {
-  color: var(--blue);
-  border-color: var(--blue);
-}
-.dashboard-tools {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 22px;
-  gap: 20px;
-}
-.dashboard-tools h2 {
-  font-size: 23px;
-  letter-spacing: -0.7px;
-}
-.search-input {
-  max-width: 250px;
-  padding: 10px 13px;
-  font-size: 11px;
-}
-.design-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 23px;
-}
-.design-card {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  overflow: hidden;
-  background: white;
-}
-.design-card .key-art {
-  height: 210px;
-}
-.design-card .art-base {
-  width: 62px;
-  height: 63px;
-  border-radius: 13px;
-}
-.design-card .art-cap {
-  width: 48px;
-  height: 46px;
-  font-size: 29px;
-  border-radius: 10px;
-}
-.design-card .art-switch {
-  width: 40px;
-  height: 40px;
-  left: 8px;
-  top: 11px;
-}
-.design-card .art-caption {
-  display: none;
-}
-.design-card-body {
-  padding: 20px;
-}
-.design-card-body > span {
-  font-size: 8px;
-  color: #8d95a2;
-  letter-spacing: 1px;
-}
-.design-card h3 {
-  font-size: 17px;
-  margin: 8px 0;
-}
-.design-code {
-  font-size: 10px;
-  color: #9aa1ab;
-}
-.design-price {
-  font-size: 15px;
-  color: var(--blue);
-  margin-top: 15px;
-}
-.design-card-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 20px;
-}
-.status {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 5px;
-  background: #eaf1e9;
-  color: #658267;
-  font-size: 9px;
-}
-.status.draft {
-  background: #f7efe3;
-  color: #a68b54;
-}
-.icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 31px;
-  height: 31px;
-  border: 1px solid var(--line);
-  background: white;
-  border-radius: 6px;
-}
-.order-list {
-  display: grid;
-  gap: 13px;
-}
-.order-row {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: white;
-  padding: 22px;
-  display: flex;
-  gap: 20px;
-  align-items: center;
-}
-.order-thumb {
-  width: 64px;
-  height: 64px;
-  background: #e4eaf6;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  font-size: 26px;
-  color: #5f80d2;
-  font-weight: 650;
-  flex-shrink: 0;
-}
-.order-info {
-  flex: 1;
-}
-.order-info h3 {
-  font-size: 14px;
-}
-.order-info p {
-  font-size: 10px;
-  margin-top: 5px;
-}
-.order-money {
-  text-align: right;
-}
-.order-money strong {
-  font-size: 15px;
-  font-weight: 550;
-}
-.order-money span {
-  display: block;
-  font-size: 10px;
-  color: #999;
-  margin-top: 5px;
-}
-.empty-state {
-  padding: 70px;
-  text-align: center;
-  border: 1px dashed #d4dce6;
-  border-radius: 12px;
-  color: #8e99aa;
-  grid-column: 1/-1;
-}
 .auth-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1767,9 +1567,6 @@ p {
   .nav-actions {
     gap: 15px;
   }
-  .account-link span {
-    display: none;
-  }
   .hero {
     min-height: 580px;
   }
@@ -1995,9 +1792,6 @@ p {
   .preview-panel .key-scene {
     height: 350px;
   }
-  .design-grid {
-    grid-template-columns: 1fr 1fr;
-  }
   .auth-form {
     padding: 30px;
   }
@@ -2046,9 +1840,6 @@ p {
   .nav-actions {
     gap: 15px;
   }
-  .account-link {
-    padding: 5px;
-  }
   .nav-links {
     display: none;
     position: absolute;
@@ -2086,9 +1877,6 @@ p {
     background: #f0f3f8;
     border: none;
     margin-bottom: 10px;
-  }
-  .mobile-dashboard {
-    display: block;
   }
   .hero {
     grid-template-columns: 1fr;
@@ -2435,62 +2223,6 @@ p {
   .control-panel h2 {
     font-size: 26px;
   }
-  .dashboard-heading {
-    padding-top: 35px;
-    display: block;
-  }
-  .dashboard-heading h1 {
-    font-size: 29px;
-  }
-  .dashboard-heading .button {
-    margin-top: 19px;
-  }
-  .dashboard-tools {
-    display: block;
-  }
-  .dashboard-tools h2 {
-    margin-bottom: 14px;
-  }
-  .search-input {
-    max-width: none;
-  }
-  .design-grid {
-    grid-template-columns: 1fr;
-  }
-  .design-card .key-art {
-    height: 240px;
-  }
-  .design-card .art-base {
-    width: 80px;
-    height: 80px;
-  }
-  .design-card .art-cap {
-    width: 60px;
-    height: 57px;
-    font-size: 35px;
-  }
-  .design-card .art-switch {
-    width: 52px;
-    height: 52px;
-    top: 12px;
-    left: 11px;
-  }
-  .order-row {
-    padding: 17px;
-    gap: 13px;
-    flex-wrap: wrap;
-  }
-  .order-info h3 {
-    font-size: 13px;
-  }
-  .order-money {
-    margin-left: 77px;
-    text-align: left;
-    flex: 1;
-  }
-  .order-row > .status {
-    margin-left: auto;
-  }
   .auth-layout {
     grid-template-columns: 1fr;
     margin: 30px 0 45px;
@@ -2573,9 +2305,6 @@ p {
   .account-card {
     padding: 24px;
   }
-  .empty-state {
-    padding: 45px 20px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -2594,30 +2323,6 @@ p {
   padding: 0;
   margin-top: 18px;
   font-size: 11px;
-}
-.orders-section {
-  margin-top: 48px;
-}
-.dashboard-tabs > a {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-}
-.search-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.count-badge {
-  font-size: 12px;
-  border-radius: 50%;
-  padding: 5px 9px;
-  background: #e8edf8;
-  color: #5877b0;
-  vertical-align: middle;
-  margin-left: 6px;
 }
 .wave {
   color: #8cabed;
@@ -2671,30 +2376,14 @@ p {
   opacity: 0.6;
 }
 @media (max-width: 600px) {
-  .dashboard-tabs {
-    gap: 16px;
-  }
-  .dashboard-tabs > a {
-    font-size: 9px;
-  }
   .content-placeholder {
     padding: 30px 20px;
-  }
-  .search-wrap {
-    width: 100%;
-  }
-  .search-wrap input {
-    width: 100%;
   }
 }
 .editor-title {
   font-size: 25px;
   letter-spacing: -1px;
   margin: 15px 0 9px;
-}
-.account-link {
-  min-width: 34px;
-  min-height: 34px;
 }
 .nav-dropdown button:focus-visible {
   outline: 3px solid #84a9ff;
@@ -2821,8 +2510,7 @@ p {
   font-weight: 750;
 }
 .home-header .nav-links > a,
-.home-header .nav-dropdown > button,
-.home-header .account-link {
+.home-header .nav-dropdown > button {
   min-height: 44px;
   padding: 10px 14px;
   border-radius: 14px;
@@ -2839,8 +2527,6 @@ p {
 }
 .home-header .nav-dropdown > button { display: flex; align-items: center; gap: 7px; }
 .home-header .nav-actions { gap: 14px; }
-.home-header .account-link { display: inline-flex; align-items: center; color: #344f78; }
-.home-header .account-link:hover { background: #e2edff; color: #2458d1; }
 .home-header .button {
   min-height: 48px;
   padding: 13px 18px;
@@ -2864,9 +2550,6 @@ body:has(.home-page) .site-footer {
   .home-header .nav-links.open { padding: 14px 20px; background: #f3f7ff; border-bottom: 1px solid #dae6fa; }
   .home-header .nav-links.open > a,
   .home-header .nav-links.open .nav-dropdown > button { font-size: 1rem; }
-  .home-header .account-link {
-    display: none;
-  }
   .home-header .button.small {
     display: inline-flex;
     padding: 11px 13px;

@@ -8,7 +8,6 @@ import {
   X,
   ChevronDown,
   ArrowUpRight,
-  UserRound,
 } from "lucide-react";
 export function Header() {
   const path = usePathname();
@@ -106,23 +105,8 @@ export function Header() {
           >
             Bantuan
           </Link>
-          <Link
-            className="mobile-dashboard"
-            href="/dashboard"
-            onClick={() => setOpen(false)}
-          >
-            Dashboard demo
-          </Link>
         </nav>
         <div className="nav-actions">
-          <Link
-            href="/dashboard"
-            className="account-link"
-            aria-label="Dashboard demo"
-          >
-            <UserRound size={17} />
-            <span>Dashboard</span>
-          </Link>
           <Link className="button small" href="/generator">
             Coba desain <ArrowUpRight size={16} />
           </Link>
@@ -176,7 +160,6 @@ export function Footer() {
           <h4>BISA KAMI BANTU?</h4>
           <Link href="/cara-pesan">Cara pesan</Link>
           <Link href="/bantuan">Pertanyaan umum</Link>
-          <Link href="/dashboard">Desain & pesananmu</Link>
         </div>
       </div>
       <div className="container footer-bottom">

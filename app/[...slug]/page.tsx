@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, ArrowLeft } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import {
   PageIntro,
   ProductCards,
@@ -10,7 +10,6 @@ import {
   Eyebrow,
 } from "@/components/ui";
 import {
-  Dashboard,
   EditorPreview,
   LoginPreview,
   CopyCode,
@@ -28,7 +27,6 @@ const studios = {
 const routes = [
   "generator",
   ...Object.keys(studios),
-  "dashboard",
   "masuk",
   "akun",
   "tentang",
@@ -49,7 +47,6 @@ export async function generateMetadata({
   const { slug } = await params;
   const names: Record<string, string> = {
     generator: "Pilih kreasimu",
-    dashboard: "Desain & pesananmu",
     masuk: "Masuk",
     akun: "Akun",
     tentang: "Tentang kami",
@@ -110,7 +107,6 @@ export default async function Page({
         <EditorPreview studio={editor.studio} />
       </>
     );
-  else if (path === "dashboard") content = <Dashboard />;
   else if (path === "masuk") content = <LoginPreview />;
   else if (path === "tentang")
     content = (
@@ -252,9 +248,6 @@ export default async function Page({
             Pengaturan profil dan metode masuk akan tersedia setelah integrasi
             Clerk.
           </p>
-          <Link className="button" href="/dashboard">
-            Desain & pesananmu <ArrowUpRight size={16} />
-          </Link>
         </div>
       </>
     );
@@ -262,12 +255,6 @@ export default async function Page({
     const d = designs.find((d) => d.id === slug[1])!;
     content = (
       <>
-        <div className="breadcrumb">
-          <Link href="/dashboard">
-            <ArrowLeft size={13} /> Dashboard
-          </Link>
-          <span>/ Detail desain</span>
-        </div>
         <DemoNotice>
           Desain contoh · kode ini tidak dapat digunakan untuk memesan.
         </DemoNotice>
@@ -339,7 +326,7 @@ export default async function Page({
           <p>
             {path === "privasi"
               ? "Saat membuka Shopee, kamu berpindah ke layanan terpisah yang memiliki kebijakannya sendiri."
-              : "Harga bersifat sementara. Kode dan riwayat pesanan di dashboard adalah contoh, bukan bukti transaksi. Pesanan asli dikonfirmasi melalui toko."}
+              : "Harga bersifat sementara. Kode desain contoh bukan bukti transaksi. Pesanan asli dikonfirmasi melalui toko."}
           </p>
           <Link className="text-link" href="/bantuan">
             Kembali ke bantuan <ArrowUpRight size={16} />
