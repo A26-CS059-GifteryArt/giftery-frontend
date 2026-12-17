@@ -99,6 +99,7 @@
 .productCopy a svg { width: 20px; transition: transform 200ms ease; }
 .productCopy a:hover svg { transform: translate(3px,-3px); }
 
+.templates { padding-bottom: 110px; }
 .reviews { padding-block: 110px; background: #e7f1ff; }
 .reviewGrid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; }
 .reviewCard { min-height: 390px; display: flex; flex-direction: column; padding: 34px; border-radius: 24px; background: #fffdf8; box-shadow: 0 16px 36px rgba(36,70,126,.09); transition: transform 220ms ease, box-shadow 220ms ease; }
@@ -197,6 +198,7 @@
   .productCopy h3 { font-size: 2.45rem; }
   .productCopy p { margin: 18px 0 28px; font-size: 1rem; }
   .reviews { padding-block: 76px; }
+  .templates { padding-bottom: 78px; }
   .reviewGrid { display: flex; gap: 16px; width: calc(100% + 20px); overflow-x: auto; padding: 0 20px 20px 0; scroll-snap-type: x mandatory; scrollbar-color: #9bb9ed transparent; }
   .reviewCard, .reviewCard:nth-child(2) { min-height: 340px; flex: 0 0 88%; padding: 28px; transform: none; scroll-snap-align: start; }
   .reviewCard blockquote { margin: 24px 0 30px; font-size: 1.18rem; }

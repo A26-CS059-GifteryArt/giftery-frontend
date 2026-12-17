@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import HeroScene from "@/components/hero-scene";
 import ProductVisual from "@/components/product-visual";
+import TemplateGallery from "@/components/template-gallery";
 import { FAQ } from "@/components/ui";
 import styles from "@/components/homepage.module.css";
 
@@ -81,6 +82,14 @@ export default function Home() {
             </div>
           </article>
         </div>
+      </section>
+
+      <section className={`container ${styles.templates}`} id="template" aria-labelledby="templates-title">
+        <div className={styles.sectionHeading}>
+          <h2 id="templates-title">Inspirasi desain.<br />Segera untukmu.</h2>
+          <p>Intip contoh tampilan template. Koleksi ini masih placeholder dan belum bisa dipakai di studio.</p>
+        </div>
+        <TemplateGallery />
       </section>
 
       <section className={styles.reviews} aria-labelledby="reviews-title">
