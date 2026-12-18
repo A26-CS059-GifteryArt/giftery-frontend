@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDownToLine, Check, ChevronDown, ImagePlus, LoaderCircle, Minus, Plus, RotateCcw, Type, Upload } from "lucide-react";
-import { downloadBlob, fonts, maxArtworkBytes, rasterize, readArtwork } from "@/lib/fidget/artwork";
+import { downloadBlob, fonts, letterPalette, maxArtworkBytes, rasterize, readArtwork } from "@/lib/fidget/artwork";
 import { resolveClickerGeometry } from "@/lib/fidget/catalog-geometry.mjs";
-import { canChangeFilamentColor, clickerColorCount, clickerLetterColors } from "@/lib/fidget/clicker-colors.mjs";
+import { applyClickerColor, clickerColorCount } from "@/lib/fidget/clicker-colors.mjs";
 import { clickerApprovalSpec } from "@/lib/fidget/approval-spec.mjs";
 import { initialSettings, type Model, type Raster, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
 import type { DesignTemplate } from "@/lib/design-templates.mjs";
@@ -77,6 +77,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
   const [result,setResult]=useState<{model:Model;key:string;artwork?:{key:string;png:string}}|null>(null);
   const [issue,setIssue]=useState<{key:string;message:string}|null>(null);
   const [notice,setNotice]=useState("");
+  const [colorIssue,setColorIssue]=useState<{key:string;id:string;message:string}|null>(null);
   const [view,setView]=useState<ViewSettings>(defaultView);
   const [selected,setSelected]=useState("art-0");
   const [exporting,setExporting]=useState(false);
@@ -88,8 +89,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
   const colorInputs=useRef<Record<string,HTMLDivElement|null>>({});
   const imageMode=settings.source==="image";
   const perLetter=!imageMode&&settings.split;
-  const [letterBlue,letterPink]=clickerLetterColors(perLetter?options?.filamentColors:undefined);
-  const key=JSON.stringify([settings,letterBlue,letterPink]);
+  const key=JSON.stringify(settings);
   const model=result?.model||null;
   const error=issue?.key===key?issue.message:"";
   const empty=settings.source==="text"?!settings.text.trim():!settings.image;
@@ -122,7 +122,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
           else {
             const built:Model=data.model;
             if(perLetter) {
-              for(const part of built.parts)if(part.id.startsWith("art-"))part.color=Number(part.id.slice(4))%2?letterPink:letterBlue;
+              for(const part of built.parts)if(part.id.startsWith("art-"))part.color=letterPalette[0];
             }
             try {
               const artwork=data.artwork?{key:artworkKey,png:artworkPng(data.artwork)}:undefined;
@@ -136,7 +136,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
       }catch(e){if(!cancelled)setIssue({key,message:e instanceof Error?e.message:"Model gagal dibuat."});}
     },220);
     return()=>{cancelled=true;clearTimeout(timer);clearTimeout(deadline);worker?.terminate();};
-  },[settings,key,empty,uv,perLetter,artworkKey,imageMode,letterBlue,letterPink]);
+  },[settings,key,empty,uv,perLetter,artworkKey,imageMode]);
   useEffect(()=>()=>exportWorker.current?.terminate(),[]);
   async function imageFile(file?:File) {
     if(!file)return;
@@ -155,11 +155,19 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
       await installFont(name,data);set("font",name);setNotice("Font berhasil ditambahkan.");
     }catch{setNotice("Font tidak bisa dibaca. Gunakan file TTF, OTF, WOFF, atau WOFF2 yang valid hingga 2 MB.");}
   }
-  function canSelectColor(id:string,value:string) {
-    return !perLetter||ready&&canChangeFilamentColor(model.parts,colors,id,value,colorLimit);
-  }
   function changeColor(id:string,value:string) {
-    if(!canSelectColor(id,value))return;
+    if(perLetter){
+      if(!ready)return;
+      const next=applyClickerColor(model.parts,colors,id,value,colorLimit);
+      if(next){
+        setColors(next);setColorIssue(null);
+      }else{
+        setColorIssue({key,id,message:id.startsWith("art-")
+          ? "Warna lama juga dipakai tutup atau dasar; pilih warna yang sudah dipakai atau kurangi satu warna dulu."
+          : `Sudah ${colorLimit} warna; pilih warna yang sudah dipakai atau kurangi satu warna dulu.`});
+      }
+      return;
+    }
     setColors(previous=>{
       const next={...previous,[id]:value};
       if(settings.source==="text"||!id.startsWith("art-"))return next;
@@ -193,8 +201,8 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
     }catch(e){setNotice((e as Error).message||"File desain tidak valid.");}
   }
   const artworkParts=empty?[]:model?.parts.filter(p=>p.id.startsWith("art-"))||[];
-  const colorHint=perLetter?`Maksimal ${colorLimit} warna, termasuk tutup dan dasar.${printColors>=colorLimit?" Pilih warna yang sudah dipakai, atau ganti warna yang hanya dipakai di satu bagian.":""}`:undefined;
-  const colorControl=(id:string,label:string,color:string)=><div key={id} ref={el=>{colorInputs.current[id]=el;}}><ColorPicker label={label} palette={options?.filamentColors} value={colors[id]||color} active={selected===id} onChange={value=>changeColor(id,value)} canSelect={perLetter?value=>canSelectColor(id,value):undefined} hint={colorHint}/></div>;
+  const colorHint=`Saat sudah ${colorLimit} warna, warna baru mengganti warna lama di semua huruf jika tidak dipakai tutup atau dasar.`;
+  const colorControl=(id:string,label:string,color:string)=><div key={id} ref={el=>{colorInputs.current[id]=el;}}><ColorPicker label={label} palette={options?.filamentColors} value={colors[id]||color} active={selected===id} onChange={value=>changeColor(id,value)} hint={perLetter&&id.startsWith("art-")?colorHint:undefined} error={perLetter&&colorIssue?.key===key&&colorIssue.id===id?colorIssue.message:undefined}/></div>;
   const bodyColors=<div className={styles.colors}>{colorControl("cap","Tutup tombol",model?.parts.find(p=>p.id==="cap")?.color||"#ffffff")}{colorControl("housing","Dasar","#263147")}</div>;
 
   function openUv(){
@@ -243,7 +251,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
         </>}
       </Step>
       <Step number="02" title="Warna">
-        {settings.source==="text"&&<Toggle label="Warna per huruf" checked={settings.split} onChange={v=>{set("split",v);setColors({});}}/>}
+        {settings.source==="text"&&<Toggle label="Warna per huruf" checked={settings.split} onChange={v=>{set("split",v);setColors({});setColorIssue(null);}}/>}
         {settings.source==="image"?<Range label="Jumlah warna gambar" value={settings.colorCount} min={2} max={Math.max(2,colorLimit)} onChange={v=>{set("colorCount",v);setColors({});}}/>:<p className={styles.label}>Warna desain <span>{printColors} warna</span></p>}
         {perLetter&&bodyColors}
         <div className={styles.colors}>{artworkParts.map((part,i)=>colorControl(part.id,settings.source==="text"&&settings.split?`Huruf ${Number(part.id.split("-")[1])+1} · ${Array.from(settings.text)[Number(part.id.split("-")[1])]}`:`Motif ${i+1}`,part.color))}</div>
