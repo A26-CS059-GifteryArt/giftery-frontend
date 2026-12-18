@@ -14,3 +14,11 @@ test("Per-letter picks reject a fifth filament but allow reusing or replacing on
   assert.equal(canChangeFilamentColor(parts, {}, "4", "#222222", 4), true);
   assert.equal(canChangeFilamentColor(parts, {}, "3", "#555555", 4), true);
 });
+
+test("TES can replace its unique pink but cannot add gray to one of two blue letters", () => {
+  const parts = ["#2458E9", "#ED91AA", "#2458E9", "#F4E7CE", "#263147"].map((color, i) => ({ id: String(i), color }));
+  assert.equal(clickerColorCount(parts, {}), 4);
+  assert.equal(canChangeFilamentColor(parts, {}, "0", "#A6ABAE", 4), false);
+  assert.equal(canChangeFilamentColor(parts, {}, "0", "#ED91AA", 4), true);
+  assert.equal(canChangeFilamentColor(parts, {}, "1", "#A6ABAE", 4), true);
+});

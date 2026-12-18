@@ -154,8 +154,11 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
       await installFont(name,data);set("font",name);setNotice("Font berhasil ditambahkan.");
     }catch{setNotice("Font tidak bisa dibaca. Gunakan file TTF, OTF, WOFF, atau WOFF2 yang valid hingga 2 MB.");}
   }
+  function canSelectColor(id:string,value:string) {
+    return !perLetter||ready&&canChangeFilamentColor(model.parts,colors,id,value,colorLimit);
+  }
   function changeColor(id:string,value:string) {
-    if(perLetter&&(!ready||!canChangeFilamentColor(model.parts,colors,id,value,colorLimit)))return;
+    if(!canSelectColor(id,value))return;
     setColors(previous=>{
       const next={...previous,[id]:value};
       if(settings.source==="text"||!id.startsWith("art-"))return next;
@@ -189,7 +192,8 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
     }catch(e){setNotice((e as Error).message||"File desain tidak valid.");}
   }
   const artworkParts=empty?[]:model?.parts.filter(p=>p.id.startsWith("art-"))||[];
-  const colorControl=(id:string,label:string,color:string)=><div key={id} ref={el=>{colorInputs.current[id]=el;}}><ColorPicker label={label} palette={options?.filamentColors} value={colors[id]||color} active={selected===id} onChange={value=>changeColor(id,value)}/></div>;
+  const colorHint=perLetter?`Maksimal ${colorLimit} warna, termasuk tutup dan dasar.${printColors>=colorLimit?" Pilih warna yang sudah dipakai, atau ganti warna yang hanya dipakai di satu bagian.":""}`:undefined;
+  const colorControl=(id:string,label:string,color:string)=><div key={id} ref={el=>{colorInputs.current[id]=el;}}><ColorPicker label={label} palette={options?.filamentColors} value={colors[id]||color} active={selected===id} onChange={value=>changeColor(id,value)} canSelect={perLetter?value=>canSelectColor(id,value):undefined} hint={colorHint}/></div>;
 
   function openUv(){
     if(imageMode&&settings.image)setUvArtwork({image:settings.image,name:settings.imageName,strip:settings.strip});
@@ -242,7 +246,6 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
         <div className={styles.colors}>{artworkParts.map((part,i)=>colorControl(part.id,settings.source==="text"&&settings.split?`Huruf ${Number(part.id.split("-")[1])+1} · ${Array.from(settings.text)[Number(part.id.split("-")[1])]}`:`Motif ${i+1}`,part.color))}</div>
         <p className={styles.hint}>Klik bagian model untuk mengganti warna.</p>
         <div className={styles.colors}>{colorControl("cap","Tutup tombol",model?.parts.find(p=>p.id==="cap")?.color||"#f4e7ce")}{colorControl("housing","Dasar","#263147")}</div>
-        {perLetter&&<p className={styles.hint}>Maksimal {colorLimit} warna, termasuk tutup dan dasar.</p>}
       </Step>
       <Step number="03" title="Bentuk & ukuran">
         <div className={styles.shapes}>{shapes.map(shape=>{
