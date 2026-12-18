@@ -228,7 +228,6 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
         <div className={styles.tabs}><button aria-pressed={settings.source==="text"} onClick={()=>{set("source","text");setColors({});}}><Type size={16}/>Teks</button><button aria-pressed={settings.source==="image"} onClick={()=>{set("source","image");setColors({});}}><ImagePlus size={16}/>Gambar</button></div>
         {settings.source==="text"?<>
           <label className={styles.textLabel}>Kata atau nama <span>{settings.text.length}/40</span><input aria-label="Kata atau nama" value={settings.text} maxLength={40} onChange={e=>set("text",e.target.value)} placeholder="PRINT"/></label>
-          <Toggle label="Warna per huruf" checked={settings.split} onChange={v=>{set("split",v);setColors({});}}/>
           <label className={styles.selectLabel}>Jenis huruf<select aria-label="Jenis huruf" value={settings.font} onChange={e=>set("font",e.target.value)}>{[...fonts,...(fontAsset?[fontAsset.name]:[])].map(font=><option key={font} value={font}>{font}</option>)}</select></label>
           <div className={styles.fontGrid}>{fonts.slice(0,4).map(font=><button key={font} style={{fontFamily:`"${font}"`}} aria-pressed={settings.font===font} onClick={()=>set("font",font)}><strong>Aa</strong><span>{font}</span></button>)}</div>
           <button className={styles.linkButton} onClick={()=>fontInput.current?.click()}><Upload size={14}/>Impor jenis huruf sendiri <span>TTF / OTF / WOFF</span></button>
@@ -242,6 +241,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
         </>}
       </Step>
       <Step number="02" title="Warna">
+        {settings.source==="text"&&<Toggle label="Warna per huruf" checked={settings.split} onChange={v=>{set("split",v);setColors({});}}/>}
         {settings.source==="image"?<Range label="Jumlah warna gambar" value={settings.colorCount} min={2} max={Math.max(2,colorLimit)} onChange={v=>{set("colorCount",v);setColors({});}}/>:<p className={styles.label}>Warna desain <span>{artworkParts.length} warna</span></p>}
         <div className={styles.colors}>{artworkParts.map((part,i)=>colorControl(part.id,settings.source==="text"&&settings.split?`Huruf ${Number(part.id.split("-")[1])+1} · ${Array.from(settings.text)[Number(part.id.split("-")[1])]}`:`Motif ${i+1}`,part.color))}</div>
         <p className={styles.hint}>Klik bagian model untuk mengganti warna.</p>
