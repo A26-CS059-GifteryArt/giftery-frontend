@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { designTemplates, designTemplateHref, designTemplatePalette, type DesignTemplate } from "@/lib/design-templates.mjs";
-import { KeyArt } from "./ui";
+import { designTemplates, designTemplateHref, type DesignTemplate } from "@/lib/design-templates.mjs";
 import styles from "./template-gallery.module.css";
 
 export default function TemplateGallery({ templates = designTemplates.slice(0, 4), catalog = false }: { templates?: DesignTemplate[]; catalog?: boolean }) {
@@ -52,7 +52,15 @@ export default function TemplateGallery({ templates = designTemplates.slice(0, 4
             }}
             onKeyDown={(event) => move(event, index)}
           >
-            <div className={styles.artwork} style={{ "--letter-count": template.settings.text.length } as CSSProperties} aria-hidden="true"><KeyArt word={template.settings.text} palette={designTemplatePalette(template)} /></div>
+            <div className={styles.artwork} aria-hidden="true">
+              <Image
+                src={`/images/templates/${template.id}-3d.webp`}
+                alt=""
+                fill
+                sizes={catalog ? "(max-width: 700px) 50vw, 33vw" : "(max-width: 1000px) 50vw, 25vw"}
+                className={styles.model}
+              />
+            </div>
             <span className={styles.useTemplate}>Gunakan template</span>
           </Link>
         ))}

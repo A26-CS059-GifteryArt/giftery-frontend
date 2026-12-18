@@ -30,8 +30,8 @@
 .peach { background: #f6deca; }
 .yellow { background: #f7eabd; }
 
-.artwork { --key-size: min(28cqi,calc((100cqb - 32px) / var(--letter-count))); container-type: size; position: absolute; inset: 0 0 44px; pointer-events: none; transition: transform .7s cubic-bezier(.25,1,.5,1); }
-.artwork :global(.key-art) { padding: 8px 12px 24px; overflow: visible; }
+.artwork { position: absolute; inset: 0 0 44px; pointer-events: none; transition: transform .7s cubic-bezier(.25,1,.5,1); }
+.model { object-fit: contain; padding: 8px 12px 18px; }
 .useTemplate {
   position: absolute;
   inset: auto 8px 8px;
@@ -49,10 +49,6 @@
   text-align: center;
 }
 .tile[data-active="true"] .artwork { transform: scale(1.05); }
-.artwork :global(.art-keys) { flex-direction: column; gap: 0; transform: rotate(-8deg) skewX(-3deg); }
-.artwork :global(.art-base) { width: clamp(12px,var(--key-size),72px); height: clamp(12px,var(--key-size),72px); border-radius: 22%; }
-.artwork :global(.art-cap) { width: 78%; height: 75%; border-radius: 22%; font-size: clamp(12px,calc(var(--key-size) * .65),34px); transform: translateY(-6px); }
-.artwork :global(.art-switch) { display: none; }
 
 @media (max-width: 700px) {
   .grid { min-height: var(--product-grid-height,420px); }
