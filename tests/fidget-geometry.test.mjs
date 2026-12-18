@@ -120,6 +120,21 @@ test('casing bezel has a hard 5 mm minimum and larger values never shrink the to
   assert(Math.abs(clamped.width-minimum.width)<.015);assert(Math.abs(volume(minimum.cap)-volume(wide.cap))<.01);
   assert(Math.abs(Math.max(wide.width,wide.depth)-Math.max(minimum.width,minimum.depth)-6)<.03);
 });
+test('reducing artwork colors produces an updated raster for approval',async()=>{
+  const palette=[[155,32,32,255],[32,155,32,255],[32,32,155,255],[155,155,32,255],[155,32,155,255],[32,155,155,255]];
+  const image=raster((x,y)=>x>=10&&x<110&&y>=15&&y<55?palette[Math.floor((x-10)*6/100)]:[0,0,0,0]);
+  for(const count of [4,3]){
+    let artwork;
+    const model=await buildModel(image,{...settings,shape:'disk',colorCount:count},value=>{artwork=value;});
+    const pixels=new Set();
+    for(let i=0;i<artwork.data.length;i+=4){
+      if(artwork.data[i+3])pixels.add(artwork.data.subarray(i,i+3).join(','));
+    }
+    assert.equal(pixels.size,count);
+    assert.equal(artwork.data[3],0);
+    assert.equal(new Set(model.parts.map(part=>part.color)).size,count+1);
+  }
+});
 test('image retains enclosed white artwork as flush inlays with a matching primary-color cap',async()=>{
   const m=await buildModel(logo,settings),art=m.parts.filter(p=>p.id.startsWith('art-'));
   assert.equal(art.length,1);assert.equal(new Set(m.parts.filter(p=>p.group==='cap').map(p=>p.color)).size,2);assert(art.some(p=>p.color==='#ffffff'));assert(art.every(p=>volume(p)>1));

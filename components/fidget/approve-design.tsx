@@ -87,7 +87,7 @@ export function ApproveDesign({spec,model,colors,scene,singleSolid=false,onRecom
       if(signal.aborted&&signal.reason?.name==="AbortError")return;
       const details=problem instanceof ApiError?problem.details:undefined;
       setFailure({
-        revision:latest.current.revision,message:problem instanceof Error?problem.message:"Desain gagal disetujui.",
+        revision:problem instanceof ApiError?revision:latest.current.revision,message:problem instanceof Error?problem.message:"Desain gagal disetujui.",
         details,recommendUv:problem instanceof ApiError&&(problem.code==="COLOR_LIMIT_EXCEEDED_USE_2D"||
           details?.some(detail=>detail.recommendedCategory==="CLICKER_2D_UV")),
       });

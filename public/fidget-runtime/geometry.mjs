@@ -86,7 +86,7 @@ function contour(path) {
 
 const serialize = finalMesh;
 
-export async function buildModel(raster, s) {
+export async function buildModel(raster, s, onQuantized) {
   s = {
     fitClearance: 0.25, shellBorder: 5, wallThickness: 1.8,
     plateThickness: 2.6, skirtThickness: 1.2, skirtDepth: 4.2,
@@ -101,6 +101,7 @@ export async function buildModel(raster, s) {
   const lib = await Module(); lib.setup();
   const { CrossSection: CS, Manifold: M } = lib;
   const q = quantize(raster, s);
+  onQuantized?.({ data: q.data, width: q.width, height: q.height });
   const pal = [{ r: 0, g: 0, b: 0, a: 0 }, ...q.colors.map(([r, g, b]) => ({ r, g, b, a: 255 }))];
   const traced = globalThis.ImageTracer.imagedataToTracedata(q, {
     pal, colorsampling: 0, colorquantcycles: 1, numberofcolors: pal.length,

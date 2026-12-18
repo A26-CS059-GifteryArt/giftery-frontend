@@ -123,9 +123,10 @@ test("clicker approval submits production colors, physical options and an artwor
       partColors: { housing: "#ABCDEF", cap: "#FFFFFF", "art-0": "#FFFFFF", "art-1": "#FF0000" } },
   });
   assert.equal((await api.validateDesign(spec)).valid, true);
-  const image = clickerApprovalSpec({ ...settings, source: "image", hang: false }, "Outline", model, {}, "tmp_art_" + "a".repeat(32));
+  const image = clickerApprovalSpec({ ...settings, source: "image", hang: false, strip: true }, "Outline", model, {}, "tmp_art_" + "a".repeat(32));
   assert.equal(image.uploadToken, "tmp_art_" + "a".repeat(32));
   assert.equal(image.hangTab, false);
+  assert.equal(image.removeWhiteBg, false);
   assert.equal(Object.hasOwn(image, "text"), false);
   assert.equal(Object.hasOwn(image, "holeDiameterMm"), false);
   assert.equal((await api.validateDesign(image)).valid, true);

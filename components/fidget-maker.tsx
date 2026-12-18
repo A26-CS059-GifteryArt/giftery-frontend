@@ -6,7 +6,7 @@ import { downloadBlob, fonts, letterPalette, maxArtworkBytes, rasterize, readArt
 import { resolveClickerGeometry } from "@/lib/fidget/catalog-geometry.mjs";
 import { canChangeFilamentColor, clickerColorCount } from "@/lib/fidget/clicker-colors.mjs";
 import { clickerApprovalSpec } from "@/lib/fidget/approval-spec.mjs";
-import { initialSettings, type Model, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
+import { initialSettings, type Model, type Raster, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
 import type { DesignTemplate } from "@/lib/design-templates.mjs";
 import { layoutOnA1 } from "@/public/fidget-runtime/plate.mjs";
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
@@ -24,6 +24,16 @@ const shapes: {id:ShapeKind;catalog:string;label:string;symbol:string}[] = [
 ];
 const defaultView: ViewSettings={mode:"together",angle:"perspective",separation:18,slice:50,switch:false,grid:true};
 const initialDraft={...initialSettings,shape:null,hole:null};
+function artworkPng({width,height,data}:Raster) {
+  const canvas=document.createElement("canvas");
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext("2d");
+  if(!ctx)throw new Error("Browser ini tidak mendukung pengolahan gambar.");
+  const pixels=ctx.createImageData(width,height);
+  pixels.data.set(data);
+  ctx.putImageData(pixels,0,0);
+  return canvas.toDataURL("image/png");
+}
 function Step({number,title,children}: {number:string;title:string;children:ReactNode}) {
   return <details className={styles.step}><summary><span>{number}</span><h2>{title}</h2><ChevronDown size={16}/></summary><div className={styles.stepContent}>{children}</div></details>;
 }
@@ -64,7 +74,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
   const uploadLimit=rules&&rules.maxUploadBytes>0?Math.min(maxArtworkBytes,rules.maxUploadBytes):maxArtworkBytes;
   const uploadLimitLabel=(uploadLimit/1024/1024).toLocaleString("id-ID",{maximumFractionDigits:2});
   const [colors,setColors]=useState<Record<string,string>>(()=>({...initialTemplate?.colors}));
-  const [result,setResult]=useState<{model:Model;key:string}|null>(null);
+  const [result,setResult]=useState<{model:Model;key:string;artwork?:{key:string;png:string}}|null>(null);
   const [issue,setIssue]=useState<{key:string;message:string}|null>(null);
   const [notice,setNotice]=useState("");
   const [view,setView]=useState<ViewSettings>(defaultView);
@@ -85,7 +95,9 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
   const colorLimit=Math.min(4,Math.max(1,rules?.maxFilamentColors3D??4));
   const imageMode=settings.source==="image";
   const perLetter=!imageMode&&settings.split;
-  const analysis=useArtworkAnalysis(uv?uvArtwork.image:imageMode?settings.image:null,uv?uvArtwork.name:settings.imageName,uv?uvArtwork.strip:settings.strip);
+  const artworkKey=imageMode&&settings.image?JSON.stringify([settings.image,settings.strip,settings.colorCount]):"";
+  const productionImage=result?.artwork?.key===artworkKey?result.artwork.png:null;
+  const analysis=useArtworkAnalysis(uv?uvArtwork.image:productionImage,uv?uvArtwork.name:settings.imageName.replace(/\.[^.]+$|$/,".png"),uv&&uvArtwork.strip);
   const printColors=ready?clickerColorCount(model.parts,colors):0;
   const needsUv=printColors>colorLimit||analysis.status==="ready"&&(!analysis.data.eligibleFor3D||analysis.data.detectedColorCount>colorLimit);
   const canExport=ready&&!needsUv&&(!imageMode||analysis.status==="ready");
@@ -111,16 +123,19 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
             if(perLetter) {
               for(const part of built.parts)if(part.id.startsWith("art-"))part.color=letterPalette[Number(part.id.slice(4))%2];
             }
-            setResult({key,model:built});setIssue(null);
+            try {
+              const artwork=data.artwork?{key:artworkKey,png:artworkPng(data.artwork)}:undefined;
+              setResult({key,model:built,artwork});setIssue(null);
+            }catch(e){setIssue({key,message:(e as Error).message});}
           }
           worker?.terminate();
         };
         worker.onerror=()=>{clearTimeout(deadline);if(!cancelled)setIssue({key,message:"Mesin 3D gagal dimuat. Muat ulang halaman untuk mencoba lagi."});worker?.terminate();};
-        worker.postMessage({raster,settings});
+        worker.postMessage({raster,settings,includeArtwork:imageMode});
       }catch(e){if(!cancelled)setIssue({key,message:e instanceof Error?e.message:"Model gagal dibuat."});}
     },220);
     return()=>{cancelled=true;clearTimeout(timer);clearTimeout(deadline);worker?.terminate();};
-  },[settings,key,empty,uv,perLetter]);
+  },[settings,key,empty,uv,perLetter,artworkKey,imageMode]);
   useEffect(()=>()=>exportWorker.current?.terminate(),[]);
   async function imageFile(file?:File) {
     if(!file)return;
