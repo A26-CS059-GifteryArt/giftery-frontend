@@ -12,7 +12,7 @@ const KeyScene = dynamic(() => import("./key-scene"), {
 export default function HeroScene() {
   const [product, setProduct] = useState<"clicker" | "keycap">("keycap");
   const [color, setColor] = useState<string | undefined>();
-  const word = product === "clicker" ? "G" : "YOU";
+  const word = product === "clicker" ? "G" : "GIFTERY";
   return (
     <div className="hero-preview">
       <div className="hero-static-preview" aria-hidden="true">

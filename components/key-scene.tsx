@@ -6,6 +6,9 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
+import { framePhoneKeycap, heroKeycap, heroKeycapTop, heroKeyPress } from "@/lib/hero-keycap.mjs";
+
+const phoneKeycapTilt = 0.19;
 
 export default function KeyScene({
   word = "GIFT",
@@ -75,6 +78,7 @@ export default function KeyScene({
     const all = new THREE.Group();
     scene.add(all);
     const keys: THREE.Group[] = [];
+    const heroKeycaps = hero && !single;
     const letters = (single ? word.slice(0, 1) : word.slice(0, 8)).split("");
     const shades = [
       "#efa4b8",
@@ -106,7 +110,12 @@ export default function KeyScene({
       meshes.push(mesh);
       return mesh;
     };
-    letters.forEach((_, i) => {
+    if (heroKeycaps) {
+      const keychain = heroKeycap(letters.length, color);
+      keys.push(...keychain.keys);
+      meshes.push(...keychain.meshes);
+      all.add(keychain.group);
+    } else letters.forEach((_, i) => {
       const assembly = new THREE.Group();
       assembly.position.set(
         (i - (letters.length - 1) / 2) * 1.73,
@@ -155,10 +164,10 @@ export default function KeyScene({
         const geometry = new TextGeometry(letter.toUpperCase(), {
           font,
           size: 0.64,
-          depth: 0.055,
+          depth: heroKeycaps ? 0.015 : 0.055,
           curveSegments: 6,
           bevelEnabled: true,
-          bevelThickness: 0.009,
+          bevelThickness: heroKeycaps ? 0.003 : 0.009,
           bevelSize: 0.009,
           bevelSegments: 2,
         });
@@ -171,10 +180,10 @@ export default function KeyScene({
         );
         const text = new THREE.Mesh(
           geometry,
-          new THREE.MeshStandardMaterial({ color: "#fffdf5", roughness: 0.4 }),
+          new THREE.MeshStandardMaterial({ color: heroKeycaps ? "#221c23" : "#fffdf5", roughness: 0.4 }),
         );
         text.rotation.x = -Math.PI / 2;
-        text.position.y = 0.28;
+        text.position.y = heroKeycaps ? heroKeycapTop : 0.28;
         text.castShadow = true;
         keys[i].add(text);
         meshes.push(text);
@@ -219,6 +228,8 @@ export default function KeyScene({
     };
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerleave", leave);
+    const heroAction = heroKeycaps ? el.closest("section")?.querySelector('a[href="/generator"]') : null;
+    const heroControls = heroKeycaps ? el.parentElement?.querySelector(".hero-model-controls") : null;
     const resize = () => {
       const w = el.clientWidth,
         h = el.clientHeight;
@@ -229,26 +240,39 @@ export default function KeyScene({
         Math.max(1, letters.length / 4) *
         (single ? 0.55 : 1) *
         (display ? 0.78 : 1);
-      if (hero) {
+      if (heroKeycaps && w < 700) {
+        const canvasTop = el.getBoundingClientRect().top;
+        all.rotation.z = phoneKeycapTilt;
+        all.position.y = 0;
+        keys.forEach((key) => { key.position.y = 0; });
+        camera.fov = 34;
+        framePhoneKeycap(
+          camera, all, meshes, w, h,
+          heroAction ? heroAction.getBoundingClientRect().bottom - canvasTop : 0,
+          heroControls ? heroControls.getBoundingClientRect().top - canvasTop : h,
+        );
+      } else if (hero) {
         const mobile = w < 700;
         // Frame the object against the full hero, not a content column.
         // Negative view offsets place its center to the right / below the copy.
-        const visualWidth = mobile ? 1.4 : w < 1000 ? 1.04 : 0.94;
+        const visualWidth = heroKeycaps ? 0.63 : mobile ? 1.4 : w < 1000 ? 1.04 : 0.94;
+        camera.fov = heroKeycaps ? 43 : 34;
+        camera.zoom = 1;
         const distance =
-          7.2 /
+          (heroKeycaps ? letters.length * 1.52 + 1.65 : 7.2) /
           (2 *
-            Math.tan(THREE.MathUtils.degToRad(17)) *
+            Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) *
             camera.aspect *
             visualWidth);
         camera.position
-          .set(0.25, 0.56, 0.8)
+          .set(heroKeycaps ? -0.52 : 0.25, heroKeycaps ? 0.50 : 0.56, 0.8)
           .normalize()
           .multiplyScalar(distance);
-        camera.lookAt(0, 0, 0);
+        camera.lookAt(heroKeycaps ? -0.45 : 0, 0, 0);
         camera.setViewOffset(
           w,
           h,
-          -w * (mobile ? 0.06 : 0.23),
+          -w * (heroKeycaps ? 0.19 : mobile ? 0.06 : 0.23),
           -h * (mobile ? 0.16 : 0.06),
           w,
           h,
@@ -297,6 +321,8 @@ export default function KeyScene({
     el.addEventListener("keydown", keyboard);
     const observer = new ResizeObserver(resize);
     observer.observe(el);
+    if (heroAction) observer.observe(heroAction);
+    if (heroControls) observer.observe(heroControls);
     resize();
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -308,7 +334,11 @@ export default function KeyScene({
       frame = requestAnimationFrame(animate);
       if (!visible || document.hidden) return;
       const t = (performance.now() - start) / 1000;
-      if (!interactive) {
+      if (heroKeycaps) {
+        all.rotation.z = el.clientWidth < 700 ? phoneKeycapTilt : 0.29;
+        all.position.y = motion.matches ? 0 : Math.sin(t * 0.8) * 0.09;
+        keys.forEach((key, i) => { key.position.y = motion.matches ? 0 : -heroKeyPress(t, i); });
+      } else if (!interactive) {
         all.rotation.y =
           -0.22 +
           (motion.matches ? 0 : Math.sin(t * 0.4) * 0.08 + pointerX * 0.1);
