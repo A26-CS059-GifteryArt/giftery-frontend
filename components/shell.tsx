@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Gift,
   Menu,
@@ -12,11 +12,16 @@ import {
 export function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const [products, setProducts] = useState(false);
+  const [dropdown, setDropdown] = useState<"products" | "help" | null>(null);
+  const helpButton = useRef<HTMLButtonElement>(null);
+  function closeNav() {
+    setDropdown(null);
+    setOpen(false);
+  }
   return (
     <header className={path === "/" ? "site-header home-header" : "site-header"}>
       <div className="nav-wrap">
-        <Link className="brand" href="/" onClick={() => setOpen(false)}>
+        <Link className="brand" href="/" onClick={closeNav}>
           <span className="brand-icon">
             <Gift size={23} strokeWidth={1.8} />
           </span>
@@ -29,62 +34,47 @@ export function Header() {
           <Link
             className={path === "/" ? "active" : ""}
             href="/"
-            onClick={() => setOpen(false)}
+            onClick={closeNav}
           >
             Beranda
           </Link>
           <div className="nav-dropdown">
             <button
               className={path.startsWith("/generator") ? "active" : ""}
-              aria-expanded={products}
-              onClick={() => setProducts(!products)}
+              aria-expanded={dropdown === "products"}
+              onClick={() => setDropdown(dropdown === "products" ? null : "products")}
             >
               Generator <ChevronDown size={14} />
             </button>
-            {products && (
+            {dropdown === "products" && (
               <div className="dropdown-panel">
                 <Link
                   href="/generator"
-                  onClick={() => {
-                    setProducts(false);
-                    setOpen(false);
-                  }}
+                  onClick={closeNav}
                 >
                   Semua kreasi <ArrowUpRight size={15} />
                 </Link>
                 <Link
                   href="/generator/fidget-clicker"
-                  onClick={() => {
-                    setProducts(false);
-                    setOpen(false);
-                  }}
+                  onClick={closeNav}
                 >
                   Fidget Clicker 3D
                 </Link>
                 <Link
                   href="/generator/clicker-2d"
-                  onClick={() => {
-                    setProducts(false);
-                    setOpen(false);
-                  }}
+                  onClick={closeNav}
                 >
                   Fidget Clicker 2D (UV)
                 </Link>
                 <Link
                   href="/generator/puzzle-keycap"
-                  onClick={() => {
-                    setProducts(false);
-                    setOpen(false);
-                  }}
+                  onClick={closeNav}
                 >
                   Puzzle Keycap
                 </Link>
                 <Link
                   href="/generator/keychain-uv"
-                  onClick={() => {
-                    setProducts(false);
-                    setOpen(false);
-                  }}
+                  onClick={closeNav}
                 >
                   Gantungan Kunci UV
                 </Link>
@@ -95,37 +85,53 @@ export function Header() {
             className={path === "/template" ? "active" : ""}
             aria-current={path === "/template" ? "page" : undefined}
             href="/template"
-            onClick={() => {
-              setProducts(false);
-              setOpen(false);
-            }}
+            onClick={closeNav}
           >
             Template
           </Link>
           <Link
             className={path === "/tentang" ? "active" : ""}
             href="/tentang"
-            onClick={() => setOpen(false)}
+            onClick={closeNav}
           >
             Tentang
           </Link>
-          <Link
-            className={path === "/bantuan" ? "active" : ""}
-            href="/bantuan"
-            onClick={() => setOpen(false)}
+          <div
+            className="nav-dropdown"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && dropdown === "help") {
+                setDropdown(null);
+                helpButton.current?.focus();
+              }
+            }}
           >
-            Bantuan
-          </Link>
+            <button
+              ref={helpButton}
+              type="button"
+              className={path === "/bantuan" || path === "/cara-pesan" ? "active" : ""}
+              aria-expanded={dropdown === "help"}
+              onClick={() => setDropdown(dropdown === "help" ? null : "help")}
+            >
+              Bantuan <ChevronDown size={14} />
+            </button>
+            {dropdown === "help" && (
+              <div className="dropdown-panel">
+                <Link href="/bantuan" onClick={closeNav}>Pertanyaan umum</Link>
+                <Link href="/cara-pesan" onClick={closeNav}>Cara pesan</Link>
+                <Link href="/bantuan#hubungi-toko" onClick={closeNav}>Hubungi toko</Link>
+              </div>
+            )}
+          </div>
         </nav>
         <div className="nav-actions">
-          <Link className="button small" href="/generator">
+          <Link className="button small" href="/generator" onClick={closeNav}>
             Coba desain <ArrowUpRight size={16} />
           </Link>
           <button
             className="menu-toggle"
             aria-label={open ? "Tutup menu" : "Buka menu"}
             aria-expanded={open}
-            onClick={() => setOpen(!open)}
+            onClick={() => open ? closeNav() : setOpen(true)}
           >
             {open ? <X /> : <Menu />}
           </button>

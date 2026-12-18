@@ -154,7 +154,7 @@ export default async function Page({
         </div>
         <div className="help-layout">
           <FAQ full />
-          <div className="help-contact">
+          <div id="hubungi-toko" className="help-contact">
             <div>
               <h3>Mau ngobrol dengan toko?</h3>
               <p>Lihat produk asli dan hubungi GifteryArt melalui Shopee.</p>
