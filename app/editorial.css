@@ -1379,9 +1379,11 @@ p { color: var(--muted); }
   font-size: 0.92rem;
   font-weight: 700;
 }
-.dropdown-panel > a:first-child { background: #eaf2ff; color: #2458d1; }
+.dropdown-panel > a.dropdown-featured,
+.dropdown-panel > a[aria-current="page"] { background: #eaf2ff; color: #2458d1; }
 .dropdown-panel > a:hover { background: #f1f6ff; color: #2458d1; }
-.dropdown-panel > a:first-child:hover { background: #dfeaff; }
+.dropdown-panel > a.dropdown-featured:hover,
+.dropdown-panel > a[aria-current="page"]:hover { background: #dfeaff; }
 .nav-actions { gap: 14px; }
 .button,
 .home-header .button {

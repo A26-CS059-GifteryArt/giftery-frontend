@@ -9,6 +9,12 @@ import {
   ChevronDown,
   ArrowUpRight,
 } from "lucide-react";
+
+const helpLinks = [
+  { href: "/bantuan", label: "Pertanyaan umum" },
+  { href: "/cara-pesan", label: "Cara pesan" },
+];
+
 export function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -49,6 +55,7 @@ export function Header() {
             {dropdown === "products" && (
               <div className="dropdown-panel">
                 <Link
+                  className="dropdown-featured"
                   href="/generator"
                   onClick={closeNav}
                 >
@@ -116,9 +123,19 @@ export function Header() {
             </button>
             {dropdown === "help" && (
               <div className="dropdown-panel">
-                <Link href="/bantuan" onClick={closeNav}>Pertanyaan umum</Link>
-                <Link href="/cara-pesan" onClick={closeNav}>Cara pesan</Link>
-                <Link href="/bantuan#hubungi-toko" onClick={closeNav}>Hubungi toko</Link>
+                {helpLinks.map(({ href, label }) => (
+                  <Link
+                    key={href}
+                    href={`${href}#top`}
+                    aria-current={path === href ? "page" : undefined}
+                    onNavigate={() => {
+                      closeNav();
+                      if (path === href) window.scrollTo({ top: 0, behavior: "instant" });
+                    }}
+                  >
+                    {label}
+                  </Link>
+                ))}
               </div>
             )}
           </div>
