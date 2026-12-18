@@ -5,6 +5,7 @@ import { ArrowDownToLine, ChevronDown, Minus, Plus, RotateCcw, LoaderCircle } fr
 import { FidgetScene, type SceneHandle } from "./fidget/scene";
 import { downloadBlob, fonts, rasterize } from "@/lib/fidget/artwork";
 import { resolvePuzzleCasings } from "@/lib/fidget/catalog-geometry.mjs";
+import { canChangeFilamentColor } from "@/lib/fidget/clicker-colors.mjs";
 import { isPuzzleText, puzzleSpec } from "@/lib/fidget/puzzle-spec.mjs";
 import { initialSettings, type Model, type ViewSettings } from "@/lib/fidget/types";
 import { rupiah } from "@/lib/demo";
@@ -98,7 +99,12 @@ export function PuzzleMaker({initialTemplate}:{initialTemplate?:DesignTemplate} 
     }catch{setNotice("File desain puzzle tidak valid.");}
   }
   const colorFor=(id:string)=>colors[id]||model?.parts.find(p=>p.id===id)?.color||"#ffffff";
-  const colorInput=(id:string,label:string)=><ColorPicker label={label} palette={options?.filamentColors} active={id===colorTarget} value={colorFor(id)} onChange={value=>setColors(c=>({...c,[id]:value}))}/>;
+  function changeColor(id:string,value:string){
+    const letters=Array.from(word,(_,i)=>({id:`key-${i}-art-0`,color:"#ffffff"}));
+    if(id.endsWith("-art-0")&&!canChangeFilamentColor(letters,colors,id,value,4))return;
+    setColors(previous=>({...previous,[id]:value}));
+  }
+  const colorInput=(id:string,label:string)=><ColorPicker label={label} palette={options?.filamentColors} active={id===colorTarget} value={colorFor(id)} onChange={value=>changeColor(id,value)}/>;
   const spec=ready?puzzleSpec({text:word,fontName:font,size:puzzleSizes.find(([value])=>value===size)![1],casingStyles:bodyStyles,colorFor}):null;
   function applyDraft(draft:KeycapDraft,logId:string){
     const nextWord=isPuzzleText(draft.text,maxLength)?draft.text!:word;
@@ -157,6 +163,7 @@ export function PuzzleMaker({initialTemplate}:{initialTemplate?:DesignTemplate} 
       <Section number="03" title="Warna tombol">
         <div ref={colorSection} className={styles.shapes}>{Array.from(word).map((letter,i)=><button key={i} aria-pressed={selected===i} onClick={()=>{setSelected(i);setColorTarget(`key-${i}-cap`);}}><span>{letter}</span>Tombol {i+1}</button>)}</div>
         {word&&<div className={styles.colors}>{colorInput(`key-${selected}-cap`,`Latar tombol ${selected+1}`)}{colorInput(`key-${selected}-art-0`,`Huruf tombol ${selected+1}`)}{colorInput("housing","Dasar bersama")}</div>}
+        <p className={styles.hint}>Maksimal 4 warna untuk huruf.</p>
         <button className={styles.linkButton} onClick={()=>setColors({})}>Kembalikan warna pastel</button>
       </Section>
       <Section number="04" title="Pratinjau">

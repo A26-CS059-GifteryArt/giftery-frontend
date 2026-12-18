@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDownToLine, Check, ChevronDown, ImagePlus, LoaderCircle, Minus, Plus, RotateCcw, Type, Upload } from "lucide-react";
-import { downloadBlob, fonts, maxArtworkBytes, rasterize, readArtwork } from "@/lib/fidget/artwork";
+import { downloadBlob, fonts, letterPalette, maxArtworkBytes, rasterize, readArtwork } from "@/lib/fidget/artwork";
 import { resolveClickerGeometry } from "@/lib/fidget/catalog-geometry.mjs";
-import { clickerColorCount } from "@/lib/fidget/clicker-colors.mjs";
+import { canChangeFilamentColor, clickerColorCount } from "@/lib/fidget/clicker-colors.mjs";
 import { clickerApprovalSpec } from "@/lib/fidget/approval-spec.mjs";
 import { initialSettings, type Model, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
 import type { DesignTemplate } from "@/lib/design-templates.mjs";
@@ -84,6 +84,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
   const ready=!!model && result?.key===key && !error && !empty;
   const colorLimit=Math.min(4,Math.max(1,rules?.maxFilamentColors3D??4));
   const imageMode=settings.source==="image";
+  const perLetter=!imageMode&&settings.split;
   const analysis=useArtworkAnalysis(uv?uvArtwork.image:imageMode?settings.image:null,uv?uvArtwork.name:settings.imageName,uv?uvArtwork.strip:settings.strip);
   const printColors=ready?clickerColorCount(model.parts,colors):0;
   const needsUv=printColors>colorLimit||analysis.status==="ready"&&(!analysis.data.eligibleFor3D||analysis.data.detectedColorCount>colorLimit);
@@ -105,7 +106,13 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
           if(cancelled)return;
           clearTimeout(deadline);
           if(data.error)setIssue({key,message:data.error});
-          else {setResult({key,model:data.model});setIssue(null);}
+          else {
+            const built:Model=data.model;
+            if(perLetter) {
+              for(const part of built.parts)if(part.id.startsWith("art-"))part.color=letterPalette[Number(part.id.slice(4))%2];
+            }
+            setResult({key,model:built});setIssue(null);
+          }
           worker?.terminate();
         };
         worker.onerror=()=>{clearTimeout(deadline);if(!cancelled)setIssue({key,message:"Mesin 3D gagal dimuat. Muat ulang halaman untuk mencoba lagi."});worker?.terminate();};
@@ -113,7 +120,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
       }catch(e){if(!cancelled)setIssue({key,message:e instanceof Error?e.message:"Model gagal dibuat."});}
     },220);
     return()=>{cancelled=true;clearTimeout(timer);clearTimeout(deadline);worker?.terminate();};
-  },[settings,key,empty,uv]);
+  },[settings,key,empty,uv,perLetter]);
   useEffect(()=>()=>exportWorker.current?.terminate(),[]);
   async function imageFile(file?:File) {
     if(!file)return;
@@ -133,6 +140,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
     }catch{setNotice("Font tidak bisa dibaca. Gunakan file TTF, OTF, WOFF, atau WOFF2 yang valid hingga 2 MB.");}
   }
   function changeColor(id:string,value:string) {
+    if(perLetter&&(!ready||!canChangeFilamentColor(model.parts,colors,id,value,colorLimit)))return;
     setColors(previous=>{
       const next={...previous,[id]:value};
       if(settings.source==="text"||!id.startsWith("art-"))return next;
@@ -219,6 +227,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
         <div className={styles.colors}>{artworkParts.map((part,i)=>colorControl(part.id,settings.source==="text"&&settings.split?`Huruf ${Number(part.id.split("-")[1])+1} · ${Array.from(settings.text)[Number(part.id.split("-")[1])]}`:`Motif ${i+1}`,part.color))}</div>
         <p className={styles.hint}>Klik bagian model untuk mengganti warna.</p>
         <div className={styles.colors}>{colorControl("cap","Tutup tombol",model?.parts.find(p=>p.id==="cap")?.color||"#f4e7ce")}{colorControl("housing","Dasar","#263147")}</div>
+        {perLetter&&<p className={styles.hint}>Maksimal {colorLimit} warna, termasuk tutup dan dasar.</p>}
       </Step>
       <Step number="03" title="Bentuk & ukuran">
         <div className={styles.shapes}>{shapes.map(shape=>{
