@@ -123,13 +123,6 @@ export default function KeyScene({
       const base = make(1.79, 0.55, 1.8, pastel, 0.22);
       base.position.y = -0.03;
       assembly.add(base);
-      if (i % 2 === 0) {
-        for (let n = 0; n < 11; n++) {
-          const rib = make(0.075, 0.49, 1.79, pastel, 0.032);
-          rib.position.set(-0.73 + n * 0.146, -0.04, 0);
-          assembly.add(rib);
-        }
-      }
       const recess = make(1.42, 0.11, 1.43, "#455267", 0.17);
       recess.position.y = 0.28;
       assembly.add(recess);

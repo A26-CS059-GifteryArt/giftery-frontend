@@ -225,12 +225,6 @@ export default function UvProductScene({ variant }: { variant: UvVariant }) {
       base.position.y = -0.02;
       all.add(base);
 
-      for (let n = 0; n < 11; n++) {
-        const rib = makeBox(0.075, 0.49, 2.04, "#cde8dc", 0.032);
-        rib.position.set(-0.78 + n * 0.156, -0.03, 0);
-        all.add(rib);
-      }
-
       const recess = makeBox(1.56, 0.11, 1.56, "#455267", 0.17);
       recess.position.y = 0.28;
       all.add(recess);
