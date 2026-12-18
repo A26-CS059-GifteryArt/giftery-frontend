@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowDownToLine, Check, ChevronDown, ImagePlus, LoaderCircle, Minus, Plus, RotateCcw, Type, Upload } from "lucide-react";
-import { downloadBlob, fonts, letterPalette, maxArtworkBytes, rasterize, readArtwork } from "@/lib/fidget/artwork";
+import { downloadBlob, fonts, maxArtworkBytes, rasterize, readArtwork } from "@/lib/fidget/artwork";
 import { resolveClickerGeometry } from "@/lib/fidget/catalog-geometry.mjs";
-import { canChangeFilamentColor, clickerColorCount } from "@/lib/fidget/clicker-colors.mjs";
+import { canChangeFilamentColor, clickerColorCount, clickerLetterColors } from "@/lib/fidget/clicker-colors.mjs";
 import { clickerApprovalSpec } from "@/lib/fidget/approval-spec.mjs";
 import { initialSettings, type Model, type Raster, type Settings, type ShapeKind, type ViewSettings } from "@/lib/fidget/types";
 import type { DesignTemplate } from "@/lib/design-templates.mjs";
@@ -86,15 +86,16 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
   const upload=useRef<HTMLInputElement>(null), fontInput=useRef<HTMLInputElement>(null), designInput=useRef<HTMLInputElement>(null);
   const exportWorker=useRef<Worker|null>(null);
   const colorInputs=useRef<Record<string,HTMLDivElement|null>>({});
-  const key=JSON.stringify(settings);
+  const imageMode=settings.source==="image";
+  const perLetter=!imageMode&&settings.split;
+  const [letterBlue,letterPink]=clickerLetterColors(perLetter?options?.filamentColors:undefined);
+  const key=JSON.stringify([settings,letterBlue,letterPink]);
   const model=result?.model||null;
   const error=issue?.key===key?issue.message:"";
   const empty=settings.source==="text"?!settings.text.trim():!settings.image;
   const busy=result?.key!==key && !error && !empty;
   const ready=!!model && result?.key===key && !error && !empty;
   const colorLimit=Math.min(4,Math.max(1,rules?.maxFilamentColors3D??4));
-  const imageMode=settings.source==="image";
-  const perLetter=!imageMode&&settings.split;
   const artworkKey=imageMode&&settings.image?JSON.stringify([settings.image,settings.strip,settings.colorCount]):"";
   const productionImage=result?.artwork?.key===artworkKey?result.artwork.png:null;
   const analysis=useArtworkAnalysis(uv?uvArtwork.image:productionImage,uv?uvArtwork.name:settings.imageName.replace(/\.[^.]+$|$/,".png"),uv&&uvArtwork.strip);
@@ -121,7 +122,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
           else {
             const built:Model=data.model;
             if(perLetter) {
-              for(const part of built.parts)if(part.id.startsWith("art-"))part.color=letterPalette[Number(part.id.slice(4))%2];
+              for(const part of built.parts)if(part.id.startsWith("art-"))part.color=Number(part.id.slice(4))%2?letterPink:letterBlue;
             }
             try {
               const artwork=data.artwork?{key:artworkKey,png:artworkPng(data.artwork)}:undefined;
@@ -135,7 +136,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
       }catch(e){if(!cancelled)setIssue({key,message:e instanceof Error?e.message:"Model gagal dibuat."});}
     },220);
     return()=>{cancelled=true;clearTimeout(timer);clearTimeout(deadline);worker?.terminate();};
-  },[settings,key,empty,uv,perLetter,artworkKey,imageMode]);
+  },[settings,key,empty,uv,perLetter,artworkKey,imageMode,letterBlue,letterPink]);
   useEffect(()=>()=>exportWorker.current?.terminate(),[]);
   async function imageFile(file?:File) {
     if(!file)return;
@@ -194,6 +195,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
   const artworkParts=empty?[]:model?.parts.filter(p=>p.id.startsWith("art-"))||[];
   const colorHint=perLetter?`Maksimal ${colorLimit} warna, termasuk tutup dan dasar.${printColors>=colorLimit?" Pilih warna yang sudah dipakai, atau ganti warna yang hanya dipakai di satu bagian.":""}`:undefined;
   const colorControl=(id:string,label:string,color:string)=><div key={id} ref={el=>{colorInputs.current[id]=el;}}><ColorPicker label={label} palette={options?.filamentColors} value={colors[id]||color} active={selected===id} onChange={value=>changeColor(id,value)} canSelect={perLetter?value=>canSelectColor(id,value):undefined} hint={colorHint}/></div>;
+  const bodyColors=<div className={styles.colors}>{colorControl("cap","Tutup tombol",model?.parts.find(p=>p.id==="cap")?.color||"#ffffff")}{colorControl("housing","Dasar","#263147")}</div>;
 
   function openUv(){
     if(imageMode&&settings.image)setUvArtwork({image:settings.image,name:settings.imageName,strip:settings.strip});
@@ -242,10 +244,11 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
       </Step>
       <Step number="02" title="Warna">
         {settings.source==="text"&&<Toggle label="Warna per huruf" checked={settings.split} onChange={v=>{set("split",v);setColors({});}}/>}
-        {settings.source==="image"?<Range label="Jumlah warna gambar" value={settings.colorCount} min={2} max={Math.max(2,colorLimit)} onChange={v=>{set("colorCount",v);setColors({});}}/>:<p className={styles.label}>Warna desain <span>{artworkParts.length} warna</span></p>}
+        {settings.source==="image"?<Range label="Jumlah warna gambar" value={settings.colorCount} min={2} max={Math.max(2,colorLimit)} onChange={v=>{set("colorCount",v);setColors({});}}/>:<p className={styles.label}>Warna desain <span>{printColors} warna</span></p>}
+        {perLetter&&bodyColors}
         <div className={styles.colors}>{artworkParts.map((part,i)=>colorControl(part.id,settings.source==="text"&&settings.split?`Huruf ${Number(part.id.split("-")[1])+1} · ${Array.from(settings.text)[Number(part.id.split("-")[1])]}`:`Motif ${i+1}`,part.color))}</div>
         <p className={styles.hint}>Klik bagian model untuk mengganti warna.</p>
-        <div className={styles.colors}>{colorControl("cap","Tutup tombol",model?.parts.find(p=>p.id==="cap")?.color||"#ffffff")}{colorControl("housing","Dasar","#263147")}</div>
+        {!perLetter&&bodyColors}
       </Step>
       <Step number="03" title="Bentuk & ukuran">
         <div className={styles.shapes}>{shapes.map(shape=>{
