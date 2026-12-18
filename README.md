@@ -138,3 +138,4 @@ Alur integrasi berkelanjutan didefinisikan pada [.github/workflows/ci.yml](./.gi
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — Peta rute, sistem desain visual, arsitektur engine 3D WASM, sistem koordinat UV–Base, dan integrasi API.
 - [USER_FLOWS.md](./USER_FLOWS.md) — Spesifikasi langkah demi langkah dan kriteria penerimaan untuk 5 alur pengguna utama.
 - [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md) — Tahapan implementasi berurutan, pemetaan gap prototipe → MVP, dan checklist pengujian.
+- Referensi backend: [API_CONTRACT.md](https://github.com/A26-CS059-GifteryArt/giftery-backend/blob/main/API_CONTRACT.md) dan [DATABASE.md](https://github.com/A26-CS059-GifteryArt/giftery-backend/blob/main/DATABASE.md).
