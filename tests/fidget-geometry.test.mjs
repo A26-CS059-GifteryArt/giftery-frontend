@@ -229,6 +229,7 @@ test('puzzle presets keep 1–8 separate caps aligned to switches and reject an 
     for(const part of m.parts.filter(p=>p.group==='cap'))assert(Math.abs(bounds(part).max[2]-top)<.001,part.id+' stays flush');
     assert(Math.abs(volume(m.cap)-m.parts.filter(p=>p.group==='cap').reduce((sum,p)=>sum+volume(p),0))<.02,'inlays partition the cap without overlapping volumes');
     if(source==='image')assert.equal(m.parts.find(p=>p.id==='cap').color,'#1428b4');
+    else assert.equal(m.parts.find(p=>p.id==='cap').color,'#ffffff');
   }
   const {buildPuzzle}=await import('../public/fidget-runtime/puzzle.mjs');
   for(const size of [26,30,34]){

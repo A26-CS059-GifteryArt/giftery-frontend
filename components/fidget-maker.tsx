@@ -245,7 +245,7 @@ export function FidgetMaker({ initialUv = false, initialTemplate }: { initialUv?
         {settings.source==="image"?<Range label="Jumlah warna gambar" value={settings.colorCount} min={2} max={Math.max(2,colorLimit)} onChange={v=>{set("colorCount",v);setColors({});}}/>:<p className={styles.label}>Warna desain <span>{artworkParts.length} warna</span></p>}
         <div className={styles.colors}>{artworkParts.map((part,i)=>colorControl(part.id,settings.source==="text"&&settings.split?`Huruf ${Number(part.id.split("-")[1])+1} · ${Array.from(settings.text)[Number(part.id.split("-")[1])]}`:`Motif ${i+1}`,part.color))}</div>
         <p className={styles.hint}>Klik bagian model untuk mengganti warna.</p>
-        <div className={styles.colors}>{colorControl("cap","Tutup tombol",model?.parts.find(p=>p.id==="cap")?.color||"#f4e7ce")}{colorControl("housing","Dasar","#263147")}</div>
+        <div className={styles.colors}>{colorControl("cap","Tutup tombol",model?.parts.find(p=>p.id==="cap")?.color||"#ffffff")}{colorControl("housing","Dasar","#263147")}</div>
       </Step>
       <Step number="03" title="Bentuk & ukuran">
         <div className={styles.shapes}>{shapes.map(shape=>{

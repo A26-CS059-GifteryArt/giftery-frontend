@@ -313,7 +313,7 @@ export async function buildModel(raster, s, onQuantized) {
     housing = housing.add(tab.extrude(3.6)).subtract(CS.circle(s.hole/2, 40).translate(at).extrude(5));
   }
   // Color volumes are inlaid into the top plate: all top faces share one height.
-  const capColor = s.source === 'image' ? regions.reduce((a,b)=>a.shape.area()>b.shape.area()?a:b).color : '#f4e7ce';
+  const capColor = s.source === 'image' ? regions.reduce((a,b)=>a.shape.area()>b.shape.area()?a:b).color : '#ffffff';
   const parts = [];
   const allCap = [cap];
   const inlayCutters = [];
