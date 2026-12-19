@@ -125,11 +125,13 @@ Untuk mencoba katalog tanpa backend, jalankan `node tests/fixtures/catalog-api.m
 
 ## CI/CD (GitHub Actions)
 
-Alur integrasi berkelanjutan didefinisikan pada [.github/workflows/ci.yml](./.github/workflows/ci.yml) menggunakan **Node.js 22**:
+Alur integrasi berkelanjutan dan deployment didefinisikan pada [.github/workflows/ci.yml](./.github/workflows/ci.yml) menggunakan **Node.js 22**:
 
 - **Trigger**: berjalan otomatis pada setiap **Pull Request** ke `main`, **push** ke `main`, atau manual melalui `workflow_dispatch`.
 - **Job `check`**: menjalankan `npm ci`, `npm run lint`, `npx next typegen && npx tsc --noEmit`, `node --test tests/*.test.mjs`, dan `npm run build`.
-- **Pembagian dengan Vercel**: pemeriksaan `lint`, `typecheck`, dan uji regresi geometri/katalog disaring terlebih dahulu di GitHub Actions, sehingga Vercel fokus pada proses build dan deploy.
+- **Job `deploy`**: hanya berjalan setelah `check` lolos saat push/merge ke `main` (atau `workflow_dispatch`) untuk men-deploy Production ke Vercel (`vercel deploy --prod`).
+- **GitHub Repository Secrets**: atur `VERCEL_TOKEN`, `VERCEL_ORG_ID`, dan `VERCEL_PROJECT_ID` pada **Settings → Secrets and variables → Actions** di repository GitHub (atau gunakan Organization Secrets untuk `VERCEL_TOKEN` & `VERCEL_ORG_ID`).
+- **Konfigurasi Vercel (`vercel.json`)**: `git.deploymentEnabled.main` disetel `false` agar Vercel tidak otomatis men-deploy branch `main` sebelum job `check` lolos.
 
 ---
 
