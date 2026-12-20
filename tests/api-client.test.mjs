@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { createServer } from "node:http";
 import { test } from "node:test";
 import { ApiError, createApiClient, designPreviewUrl } from "../lib/api/client.mjs";
 import { clickerApprovalSpec, uvApprovalSpec } from "../lib/fidget/approval-spec.mjs";
@@ -86,6 +87,40 @@ test("AI returns a draft with clarifications or lets the studio fall back to man
   assert.equal(fallback.fallbackManual, true);
   assert.equal(fallback.draft, null);
   await assert.rejects(api.keycapDraft("503", draft), {code: "AI_SERVICE_UNAVAILABLE", status: 503});
+});
+
+test("AI preserves intent, summary, and clarifications when draft is null without fallback", async t => {
+  const responses = {
+    oos: {
+      aiDraftLogId: "log_oos",
+      fallbackManual: false,
+      intent: "OUT_OF_SCOPE",
+      draft: null,
+      clarifications: [],
+      summary: "Silakan hubungi admin Shopee/Tokopedia untuk pertanyaan harga.",
+    },
+    rec: {
+      aiDraftLogId: "log_rec",
+      fallbackManual: false,
+      intent: "ASK_RECOMMENDATION",
+      draft: null,
+      clarifications: [{ field: "text", question: "Nama atau teks apa yang diinginkan?" }],
+      summary: "Inspirasi template yang bisa dipilih: \"YOU pastel\".",
+    },
+  };
+  const server = createServer(async (req, res) => {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    const { prompt } = JSON.parse(body);
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ success: true, data: prompt === "harga?" ? responses.oos : responses.rec }));
+  }).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise(resolve => server.close(resolve)));
+
+  const api = createApiClient(`http://127.0.0.1:${server.address().port}/api/v1/`);
+  assert.deepEqual(await api.keycapDraft("harga?", draft), responses.oos);
+  assert.deepEqual(await api.keycapDraft("rekomendasi desain", draft), responses.rec);
 });
 
 test("validation preserves individual errors and the UV recommendation", async t => {

@@ -28,6 +28,7 @@ export type AiTemplateOption = {
 export type KeycapDraftResult = {
   aiDraftLogId: string;
   fallbackManual: boolean;
+  intent?: "CREATE_KEYCAP_DESIGN" | "UPDATE_KEYCAP_DRAFT" | "ASK_RECOMMENDATION" | "OUT_OF_SCOPE" | (string & {});
   draft: KeycapDraft | null;
   clarifications: { field: string; question: string }[];
   summary: string | null;

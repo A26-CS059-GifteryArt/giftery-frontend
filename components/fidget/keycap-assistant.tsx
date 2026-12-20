@@ -10,7 +10,7 @@ import styles from "./maker.module.css";
 const api=createApiClient();
 const manualMessage="Asisten AI sedang tidak tersedia. Silakan lengkapi konfigurasi keycap secara manual.";
 
-export function KeycapAssistant({onApply}:{onApply:(draft:KeycapDraft,logId:string)=>void}) {
+export function KeycapAssistant({currentDraft,onApply}:{currentDraft?:KeycapDraft|null;onApply:(draft:KeycapDraft,logId:string)=>void}) {
   const dialog=useRef<HTMLDialogElement>(null);
   const pending=useRef<AbortController|null>(null);
   const previous=useRef<KeycapDraft|null>(null);
@@ -20,6 +20,12 @@ export function KeycapAssistant({onApply}:{onApply:(draft:KeycapDraft,logId:stri
   const [error,setError]=useState("");
   const [fallback,setFallback]=useState("");
   useEffect(()=>()=>pending.current?.abort(),[]);
+
+  const summaryHeading=result?.intent==="OUT_OF_SCOPE"
+    ?"Informasi Asisten"
+    :result?.intent==="ASK_RECOMMENDATION"
+      ?"Rekomendasi Desain"
+      :"Ringkasan draf";
 
   async function draft() {
     if(!prompt.trim()||pending.current)return;
@@ -31,7 +37,7 @@ export function KeycapAssistant({onApply}:{onApply:(draft:KeycapDraft,logId:stri
       const next=await api.keycapDraft(prompt.trim(),previous.current,controller.signal,aiKeycapTemplates());
       if(next.fallbackManual)setFallback(next.message||manualMessage);
       else {
-        previous.current=next.draft;
+        if(next.draft)previous.current=next.draft;
         setResult(next);
       }
     }catch(problem) {
@@ -47,7 +53,10 @@ export function KeycapAssistant({onApply}:{onApply:(draft:KeycapDraft,logId:stri
   }
 
   return <>
-    <button type="button" className={`${styles.primary} ${styles.assistantTrigger}`} onClick={()=>dialog.current?.showModal()}><Sparkles size={17} aria-hidden/><span>Buat draf dengan AI</span></button>
+    <button type="button" className={`${styles.primary} ${styles.assistantTrigger}`} onClick={()=>{
+      previous.current=currentDraft??null;setResult(null);setError("");setFallback("");
+      dialog.current?.showModal();
+    }}><Sparkles size={17} aria-hidden/><span>Buat draf dengan AI</span></button>
     <dialog ref={dialog} className={styles.assistantDrawer} aria-labelledby="keycap-ai-title" onClose={()=>{
       pending.current?.abort();pending.current=null;setBusy(false);
     }}>
@@ -67,7 +76,7 @@ export function KeycapAssistant({onApply}:{onApply:(draft:KeycapDraft,logId:stri
         <p>{fallback}</p><button type="button" className={styles.linkButton} onClick={()=>dialog.current?.close()}>Lanjutkan secara manual</button>
       </div>}
       {result&&<div className={styles.assistantResult} aria-live="polite">
-        {result.summary&&<><h3>Ringkasan draf</h3><p>{result.summary}</p></>}
+        {result.summary&&<><h3>{summaryHeading}</h3><p>{result.summary}</p></>}
         {!!result.clarifications?.length&&<><h3>Perlu diklarifikasi</h3><ul>{result.clarifications.map(({field,question},i)=>
           <li key={`${field}-${i}`}>{question}</li>)}</ul></>}
         {result.draft&&<button type="button" className={styles.primary} onClick={()=>{
