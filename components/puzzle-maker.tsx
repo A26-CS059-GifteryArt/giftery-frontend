@@ -106,6 +106,24 @@ export function PuzzleMaker({initialTemplate}:{initialTemplate?:DesignTemplate} 
   }
   const colorInput=(id:string,label:string)=><ColorPicker label={label} palette={options?.filamentColors} active={id===colorTarget} value={colorFor(id)} onChange={value=>changeColor(id,value)}/>;
   const spec=ready?puzzleSpec({text:word,fontName:font,size:puzzleSizes.find(([value])=>value===size)![1],casingStyles:bodyStyles,colorFor}):null;
+  const currentDraft:KeycapDraft|null=useMemo(()=>{
+    if(!word)return null;
+    const hex=(value:string|undefined):string|undefined=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value)?value.toUpperCase():undefined;
+    const sizeLabel=puzzleSizes.find(([value])=>value===size)?.[1];
+    const fontName=font.replace(/^Giftery\s+/,"") as KeycapDraft["fontName"];
+    return {
+      text:word,
+      fontName,
+      size:sizeLabel,
+      baseColorHex:hex(colors.housing??model?.parts.find(p=>p.id==="housing")?.color),
+      letters:Array.from(word,(character,i)=>({
+        character,
+        textColorHex:hex(colors[`key-${i}-art-0`]??model?.parts.find(p=>p.id===`key-${i}-art-0`)?.color),
+        bodyColorHex:hex(colors[`key-${i}-cap`]??model?.parts.find(p=>p.id===`key-${i}-cap`)?.color),
+        casingStyle:bodyStyles[i]==="bubbly"?"Bubbly":"Smooth",
+      })),
+    };
+  },[word,font,size,bodyStyles,colors,model]);
   function applyDraft(draft:KeycapDraft,logId:string){
     const nextWord=isPuzzleText(draft.text,maxLength)?draft.text!:word;
     const nextFont=fontChoices.find(value=>value===`Giftery ${draft.fontName}`);
@@ -146,7 +164,7 @@ export function PuzzleMaker({initialTemplate}:{initialTemplate?:DesignTemplate} 
     <aside className={styles.panel}>
       <header className={styles.intro}><p>STUDIO PUZZLE KEYCAP</p><h1>Puzzle Keycap</h1><span>Rangkai namamu, pilih warna favoritmu.</span></header>
       <CatalogStatus status={status}/>
-      <KeycapAssistant onApply={applyDraft}/>
+      <KeycapAssistant currentDraft={currentDraft} onApply={applyDraft}/>
       <Section number="01" title="Nama & jenis huruf">
         <label className={styles.textLabel}>Nama atau inisial <span>{name.length}/{maxLength}</span><input aria-label="Nama puzzle" aria-invalid={!word} aria-describedby="puzzle-text-hint" value={name} placeholder="GIFT" onChange={e=>{setWord(e.target.value.toUpperCase());setSelected(0);}}/></label>
         <p id="puzzle-text-hint" className={word?styles.hint:styles.warning}>Masukkan 1–{maxLength} huruf A–Z atau angka 0–9, satu tombol per karakter.</p>

@@ -28,6 +28,8 @@ export type AiTemplateOption = {
 export type KeycapDraftResult = {
   aiDraftLogId: string;
   fallbackManual: boolean;
+  intent?: string;
+  modelName?: string;
   draft: KeycapDraft | null;
   clarifications: { field: string; question: string }[];
   summary: string | null;
