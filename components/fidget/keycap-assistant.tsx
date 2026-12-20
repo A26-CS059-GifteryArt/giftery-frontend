@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Sparkles } from "lucide-react";
 import { ApiError, createApiClient } from "@/lib/api/client.mjs";
+import { aiKeycapTemplates } from "@/lib/design-templates.mjs";
 import type { KeycapDraft, KeycapDraftResult } from "@/lib/api/types";
 import styles from "./maker.module.css";
 
@@ -26,7 +28,7 @@ export function KeycapAssistant({onApply}:{onApply:(draft:KeycapDraft,logId:stri
     const deadline=setTimeout(()=>controller.abort(new Error(manualMessage)),20000);
     setBusy(true);setResult(null);setError("");setFallback("");
     try {
-      const next=await api.keycapDraft(prompt.trim(),previous.current,controller.signal);
+      const next=await api.keycapDraft(prompt.trim(),previous.current,controller.signal,aiKeycapTemplates());
       if(next.fallbackManual)setFallback(next.message||manualMessage);
       else {
         previous.current=next.draft;
@@ -45,7 +47,7 @@ export function KeycapAssistant({onApply}:{onApply:(draft:KeycapDraft,logId:stri
   }
 
   return <>
-    <button type="button" className={styles.primary} onClick={()=>dialog.current?.showModal()}>Buat draf dengan AI</button>
+    <button type="button" className={`${styles.primary} ${styles.assistantTrigger}`} onClick={()=>dialog.current?.showModal()}><Sparkles size={17} aria-hidden/><span>Buat draf dengan AI</span></button>
     <dialog ref={dialog} className={styles.assistantDrawer} aria-labelledby="keycap-ai-title" onClose={()=>{
       pending.current?.abort();pending.current=null;setBusy(false);
     }}>

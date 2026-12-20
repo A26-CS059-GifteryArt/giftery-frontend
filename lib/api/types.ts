@@ -15,6 +15,16 @@ export type PuzzleSpec = {
 export type KeycapDraft = Partial<Omit<PuzzleSpec, "category" | "letters">> & {
   letters?: Partial<PuzzleSpec["letters"][number]>[];
 };
+export type AiTemplateOption = {
+  id: string;
+  title: string;
+  tone?: string;
+  tags: string[];
+  baseColorHex?: string;
+  capColors: string[];
+  casingStyle?: "Smooth" | "Bubbly";
+  size?: "Kecil" | "Sedang" | "Besar";
+};
 export type KeycapDraftResult = {
   aiDraftLogId: string;
   fallbackManual: boolean;

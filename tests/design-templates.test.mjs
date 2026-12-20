@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { designTemplates, designTemplateHref, designTemplatePalette, getDesignTemplate } from "../lib/design-templates.mjs";
+import { aiKeycapTemplates, designTemplates, designTemplateHref, designTemplatePalette, getDesignTemplate } from "../lib/design-templates.mjs";
 import { isPuzzleText } from "../lib/fidget/puzzle-spec.mjs";
 
 test("gallery links resolve to the template in its matching studio", () => {
@@ -51,5 +51,27 @@ test("example designs provide printable text settings and a complete palette sha
       assert.equal(palette.letters[0], colors["art-0"]);
       assert.ok(settings.hole >= 3 && settings.hole <= 8);
     }
+  }
+});
+
+test("template colors match the active catalog palette and export valid AI context templates", () => {
+  const catalogHexes = new Set([
+    "#FFFFFF", "#000000", "#FCC7D5", "#F5547C", "#2458E9",
+    "#C52C18", "#F6DA5A", "#34A853", "#8B5CF6", "#A6A9AA",
+  ]);
+  for (const template of designTemplates) {
+    for (const hex of Object.values(template.colors)) {
+      assert.ok(catalogHexes.has(hex.toUpperCase()), `${template.id} uses non-catalog color ${hex}`);
+    }
+  }
+  const aiTemplates = aiKeycapTemplates();
+  assert.equal(aiTemplates.length, designTemplates.filter(t => t.studio === "puzzle").length);
+  for (const item of aiTemplates) {
+    assert.ok(item.id && item.title);
+    assert.ok(Array.isArray(item.tags) && item.tags.length > 0);
+    assert.ok(item.baseColorHex && catalogHexes.has(item.baseColorHex));
+    assert.ok(Array.isArray(item.capColors) && item.capColors.every(hex => catalogHexes.has(hex)));
+    assert.ok(["Smooth", "Bubbly"].includes(item.casingStyle ?? ""));
+    assert.ok(["Kecil", "Sedang", "Besar"].includes(item.size ?? ""));
   }
 });

@@ -77,3 +77,6 @@
 .approveEmbedded{display:flex;flex-direction:column;gap:12px;min-width:0}
 .secondary{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #cddaf0;border-radius:14px;background:#fff;color:var(--ink);padding:12px 14px;font-size:15px!important;font-weight:600!important;min-height:48px}
 .secondary:hover{background:#eef4ff;border-color:#8caef0;color:#2458d1}
+.assistantTrigger{width:100%;margin-bottom:12px}
+@media(max-width:850px){.assistantTrigger{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:40;width:auto;margin:0;padding:12px 18px;border-radius:999px;box-shadow:0 10px 26px rgba(23,53,111,.28)}.panel:has(.assistantTrigger){padding-bottom:84px}}
+@media(max-width:480px){.assistantTrigger{right:14px;bottom:max(14px,env(safe-area-inset-bottom));padding:11px 16px;font-size:14px!important;min-height:44px}}
