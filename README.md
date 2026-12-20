@@ -18,23 +18,12 @@ Aplikasi web antarmuka pelanggan dan studio konfigurasi 3D/UV interaktif untuk U
 
 ## Panduan Penggunaan
 
-Panduan ini menjelaskan langkah penggunaan fitur utama **Giftery Art** mulai dari membuka aplikasi pelanggan hingga memperoleh kode desain `GFT-XXXXXX` untuk checkout di Shopee, dilanjutkan alur admin dan operator produksi pada [giftery-dashboard](https://github.com/A26-CS059-GifteryArt/giftery-dashboard).
+Panduan ini menjelaskan langkah penggunaan fitur utama aplikasi pelanggan **Giftery Art** di [https://giftery-frontend.vercel.app/](https://giftery-frontend.vercel.app/), mulai dari membuka aplikasi hingga memperoleh kode desain `GFT-XXXXXX` untuk checkout di Shopee. Untuk panduan operasional Admin UMKM & Operator Produksi, lihat [Panduan Penggunaan Dashboard (`giftery-dashboard`)](https://github.com/A26-CS059-GifteryArt/giftery-dashboard#panduan-penggunaan).
 
 > **Video Demo Produk:** <!-- TODO: Ganti placeholder di bawah dengan tautan video demo -->
 > `[Placeholder: Tautan Video Demo Penggunaan Produk]`
 
-### Tautan Aplikasi
-
-| Aplikasi | URL | Pengguna |
-| :--- | :--- | :--- |
-| Frontend Pelanggan & Studio 3D/UV | [https://giftery-frontend.vercel.app/](https://giftery-frontend.vercel.app/) | Pelanggan |
-| Dashboard Admin & Operator | [https://giftery-dashboard.vercel.app/](https://giftery-dashboard.vercel.app/) | Admin UMKM & Operator Produksi |
-
----
-
-### A. Alur Pelanggan (Membuka Aplikasi hingga Kode Desain `GFT-XXXXXX`)
-
-#### 1. Buka Aplikasi dan Pilih Studio Produk
+### 1. Buka Aplikasi dan Pilih Studio Produk
 
 1. Buka [https://giftery-frontend.vercel.app/](https://giftery-frontend.vercel.app/).
 2. Klik **Mulai mendesain** atau **Coba desain** pada bilah navigasi untuk membuka halaman pilihan studio (`/generator`).
@@ -49,7 +38,7 @@ Panduan ini menjelaskan langkah penggunaan fitur utama **Giftery Art** mulai dar
 
 ![Pilihan katalog studio produk di halaman Generator](./docs/images/02-studio-catalog.png)
 
-#### 2. Konfigurasi Desain pada Studio
+### 2. Konfigurasi Desain pada Studio
 
 - **Puzzle Keycap (`/generator/puzzle-keycap`)**:
   1. *(Opsional)* Klik **Buat draf dengan AI**, tulis permintaan teks (mis. nama dan kombinasi warna), tinjau ringkasan draf serta daftar klarifikasi dari AI, lalu terapkan ke editor. Draf AI selalu dapat disunting dan tidak langsung menjadi desain final.
@@ -75,7 +64,7 @@ Panduan ini menjelaskan langkah penggunaan fitur utama **Giftery Art** mulai dar
 
 ![Studio Gantungan Kunci UV dengan acuan koordinat cetak](./docs/images/05-keychain-uv.png)
 
-#### 3. Setujui Desain, Salin Kode `GFT-XXXXXX`, dan Checkout di Shopee
+### 3. Setujui Desain, Salin Kode `GFT-XXXXXX`, dan Checkout di Shopee
 
 1. Pada kartu ringkasan di kanan bawah studio, periksa **varian Shopee** dan **estimasi harga**.
 2. Klik **Setujui Desain**. Sistem memproses tiga tahap secara berurutan: *Memvalidasi desain…* → *Menyiapkan berkas produksi…* → *Menyimpan desain final…*.
@@ -86,53 +75,18 @@ Panduan ini menjelaskan langkah penggunaan fitur utama **Giftery Art** mulai dar
 4. Klik **Salin kode** untuk menyalin kode unik (`GFT-XXXXXX`).
 5. Klik **Buka Listing Shopee**, pilih varian yang sesuai dengan halaman detail desain, lalu **tempelkan kode `GFT-XXXXXX` pada kolom Catatan Pesanan Shopee** saat checkout agar tim produksi dapat mencocokkan pesanan dengan berkas desain Anda.
 
----
-
-### B. Alur Admin & Operator Produksi (`giftery-dashboard`)
-
-#### 1. Masuk ke Dashboard (`/admin/login`)
-
-1. Buka [https://giftery-dashboard.vercel.app/admin/login](https://giftery-dashboard.vercel.app/admin/login).
-2. Masukkan **Email** dan **Kata sandi** akun Admin atau Operator, lalu klik **Masuk**.
-   - Peran **Admin** dapat mengakses menu **Desain produksi** dan **Pemetaan Shopee**.
-   - Peran **Operator** hanya mengakses menu **Desain produksi**.
-
-![Halaman login Dashboard Admin dan Operator Giftery Art](./docs/images/07-admin-login.png)
-
-#### 2. Cari Kode Desain dari Pesanan Shopee (`/admin`)
-
-1. Masukkan kode desain dari kolom Catatan Pesanan Shopee (mis. `GFT-SE34RH`) atau judul desain pada kolom **Kode desain atau judul**.
-2. Gunakan filter **Kategori** dan **Status review** bila diperlukan, lalu klik **Terapkan** (atau **Reset** untuk menghapus filter).
-3. Buka dropdown pada baris desain untuk melihat **pratinjau cepat** tampak atas model `.3mf` dan daftar warna filamen unik, atau klik judul desain untuk membuka halaman rincian produksi.
-
-#### 3. Inspeksi Rincian, Unduh Berkas Produksi, dan Catat Review (`/admin/designs/[code]`)
-
-1. **Pratinjau 3D desain**: putar, zoom, reset kamera, ganti sudut (**Perspektif / Atas / Bawah**), serta pilih tampilan **Disatukan / Terpisah**.
-2. **Komponen & Filamen AMS**: periksa rincian komponen produksi dan daftar **Filamen AMS (Slot 1–4)** beserta kode warna hex untuk persiapan di Bambu Studio. Untuk desain UV, panel **Penyelarasan UV** otomatis tampil bersama overlay dan parameter koordinat `mm`.
-3. **Berkas produksi**: klik **Unduh** untuk mengambil berkas `.3mf`, `.stl` (jika tersedia), atau gambar UV `.png` siap produksi.
-4. **Review operator**: pilih **Status review**, tentukan **Hasil uji fisik** (`Belum diuji`, `Lulus`, atau `Tidak lulus`), centang **Pemeriksaan dimensi dan orientasi digital lulus** bila sesuai, isi **Catatan inspeksi**, lalu klik **Simpan review**.
-
-#### 4. Kelola Pemetaan Varian Shopee — Khusus Admin (`/admin/shopee-mappings`)
-
-1. Buka menu **Pemetaan Shopee** untuk melihat daftar varian, harga, tautan listing, dan status konfirmasi UMKM.
-2. Klik **Tambah varian** (untuk pemetaan baru) atau **Ubah** (pada baris yang ada), lalu isi **Nama varian**, **Harga (Rp)**, dan **Tautan listing**.
-3. Centang **Pemetaan sudah dikonfirmasi oleh UMKM** untuk mengubah status dari *Simulasi* menjadi *Terkonfirmasi*, lalu klik **Simpan pemetaan**.
-
----
-
-### C. Arti Pesan dan Status Penting
+### Arti Pesan dan Status Penting
 
 | Pesan / Status | Lokasi | Arti dan Tindakan yang Perlu Dilakukan |
 | :--- | :--- | :--- |
 | **Kode desain `GFT-XXXXXX`** | `/desain/[code]` | Identitas unik desain final. Salin dan tempelkan pada kolom **Catatan Pesanan Shopee** saat checkout. |
 | **Status desain: Disetujui** | `/desain/[code]` | Desain telah terkunci permanen dan berkas produksinya tersimpan; tidak dapat diubah lagi. Buat desain baru jika ingin mengganti konfigurasi. |
-| **Status Shopee: Simulasi uji / Terkonfirmasi** | Studio & `/desain/[code]` | *Simulasi uji* berarti harga/tautan varian masih menggunakan data uji sebelum dikonfirmasi UMKM; *Terkonfirmasi* berarti sudah diverifikasi Admin di `/admin/shopee-mappings`. |
+| **Status Shopee: Simulasi uji / Terkonfirmasi** | Studio & `/desain/[code]` | *Simulasi uji* berarti harga/tautan varian masih menggunakan data uji sebelum dikonfirmasi UMKM; *Terkonfirmasi* berarti sudah diverifikasi Admin. |
 | **Peringatan batas 4 warna filamen** (`Lanjut ke Clicker 2D (UV)`) | Studio Fidget Clicker 3D | Motif melebihi batas 4 slot filamen cetak 3D AMS. Klik **Lanjut ke Clicker 2D (UV)** untuk melanjutkan dengan cetak UV full-color. |
 | **Pesan validasi / batas karakter (`1–8` huruf)** | Studio Puzzle Keycap | Teks kosong atau melebihi 8 karakter tidak dapat disetujui. Perbaiki input hingga jumlah huruf sesuai batas. |
 | **Pesan fallback Asisten AI** | Studio Puzzle Keycap | Layanan draf AI sedang tidak tersedia; lanjutkan penyusunan desain secara manual pada form studio. |
-| **Status review operator** (`Menunggu review`, `Terverifikasi digital`, `Terverifikasi fisik`, `Perlu klarifikasi`, `Sudah dicetak`) | Dashboard (`/admin`) | Menunjukkan progres verifikasi digital, uji cetak fisik, permintaan klarifikasi ke pelanggan, hingga pesanan selesai dicetak. |
-| **Kode desain tidak dikenal** / **Tidak ada desain** | Dashboard (`/admin`) | Kode dari catatan pesanan Shopee tidak cocok dengan desain tersimpan; periksa kembali ejaan kode `GFT-XXXXXX` bersama pembeli. |
-| **Akses dibatasi** | Dashboard (`/admin/shopee-mappings`) | Halaman pemetaan Shopee khusus untuk peran **Admin**; akun **Operator** tidak dapat mengakses atau mengubah pemetaan. |
+
+> **Panduan Admin & Operator:** langkah masuk dashboard, pencarian kode `GFT-XXXXXX`, unduh berkas produksi, review operator, dan pemetaan Shopee tersedia di [Panduan Penggunaan `giftery-dashboard`](https://github.com/A26-CS059-GifteryArt/giftery-dashboard#panduan-penggunaan).
 
 ---
 
