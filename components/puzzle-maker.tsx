@@ -108,6 +108,7 @@ export function PuzzleMaker({initialTemplate}:{initialTemplate?:DesignTemplate} 
   const spec=ready?puzzleSpec({text:word,fontName:font,size:puzzleSizes.find(([value])=>value===size)![1],casingStyles:bodyStyles,colorFor}):null;
   const currentDraft:KeycapDraft|null=useMemo(()=>{
     if(!word)return null;
+    const parts=ready?model?.parts:undefined;
     const hex=(value:string|undefined):string|undefined=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value)?value.toUpperCase():undefined;
     const sizeLabel=puzzleSizes.find(([value])=>value===size)?.[1];
     const fontName=font.replace(/^Giftery\s+/,"") as KeycapDraft["fontName"];
@@ -115,15 +116,15 @@ export function PuzzleMaker({initialTemplate}:{initialTemplate?:DesignTemplate} 
       text:word,
       fontName,
       size:sizeLabel,
-      baseColorHex:hex(colors.housing??model?.parts.find(p=>p.id==="housing")?.color),
+      baseColorHex:hex(colors.housing??parts?.find(p=>p.id==="housing")?.color),
       letters:Array.from(word,(character,i)=>({
         character,
-        textColorHex:hex(colors[`key-${i}-art-0`]??model?.parts.find(p=>p.id===`key-${i}-art-0`)?.color),
-        bodyColorHex:hex(colors[`key-${i}-cap`]??model?.parts.find(p=>p.id===`key-${i}-cap`)?.color),
+        textColorHex:hex(colors[`key-${i}-art-0`]??parts?.find(p=>p.id===`key-${i}-art-0`)?.color),
+        bodyColorHex:hex(colors[`key-${i}-cap`]??parts?.find(p=>p.id===`key-${i}-cap`)?.color),
         casingStyle:bodyStyles[i]==="bubbly"?"Bubbly":"Smooth",
       })),
     };
-  },[word,font,size,bodyStyles,colors,model]);
+  },[word,font,size,bodyStyles,colors,model,ready]);
   function applyDraft(draft:KeycapDraft,logId:string){
     const nextWord=isPuzzleText(draft.text,maxLength)?draft.text!:word;
     const nextFont=fontChoices.find(value=>value===`Giftery ${draft.fontName}`);

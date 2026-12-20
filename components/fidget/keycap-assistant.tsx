@@ -53,7 +53,10 @@ export function KeycapAssistant({currentDraft,onApply}:{currentDraft?:KeycapDraf
   }
 
   return <>
-    <button type="button" className={`${styles.primary} ${styles.assistantTrigger}`} onClick={()=>{previous.current=currentDraft??null;dialog.current?.showModal();}}><Sparkles size={17} aria-hidden/><span>Buat draf dengan AI</span></button>
+    <button type="button" className={`${styles.primary} ${styles.assistantTrigger}`} onClick={()=>{
+      previous.current=currentDraft??null;setResult(null);setError("");setFallback("");
+      dialog.current?.showModal();
+    }}><Sparkles size={17} aria-hidden/><span>Buat draf dengan AI</span></button>
     <dialog ref={dialog} className={styles.assistantDrawer} aria-labelledby="keycap-ai-title" onClose={()=>{
       pending.current?.abort();pending.current=null;setBusy(false);
     }}>
